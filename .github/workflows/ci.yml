@@ -1,5 +1,11 @@
 name: ci
 
+# Phase 5 shape (implementation_plans/phase-5-evals-ci.md):
+#   lint -> unit -> contract -> {retrieval-eval, memory-eval, safety-eval} -> agent-eval -> build
+# model-regression joins in Phase 6. safety-eval and agent-eval call Gemini (through the response
+# cache in eval/.cache), so they run only for pushes and same-repo PRs: fork PRs never get
+# GOOGLE_API_KEY.
+
 on:
   pull_request:
   push:
@@ -9,8 +15,15 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  FASTEMBED_CACHE_PATH: ~/.cache/fastembed
+
 jobs:
   lint:
+    # ruff, ruff format, mypy, detect-secrets, raw-data guard, sqlfluff on migrations, hygiene.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +31,11 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy src
-      - run: uvx --from pre-commit pre-commit run detect-secrets --all-files
-      - run: uvx --from pre-commit pre-commit run no-raw-data --all-files
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - run: uvx --from pre-commit pre-commit run --all-files --show-diff-on-failure
 
   unit:
     runs-on: ubuntu-latest
@@ -38,13 +51,12 @@ jobs:
         run: uv run python scripts/ingest_policies.py --check
 
   contract:
-    # Phase 1 integration tests (roles, views, scenarios) plus the MCP contract and negative
+    # Integration tests (roles, views, scenarios, memory, API) plus the MCP contract and negative
     # tests: a real MCP client against the server started by a pytest fixture.
     runs-on: ubuntu-latest
     needs: unit
     env:
       DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/copilot  # pragma: allowlist secret
-      FASTEMBED_CACHE_PATH: ~/.cache/fastembed
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -74,14 +86,13 @@ jobs:
       - name: Planted scenarios unchanged
         run: git diff --exit-code eval/scenarios.json
       - run: uv run python scripts/ingest_policies.py
-      - run: uv run pytest tests/integration tests/contract -q
+      # Coverage over unit + integration + contract tests (the unit job gates unit-only).
+      - run: uv run pytest tests/unit tests/integration tests/contract -q --cov --cov-report=term
 
   retrieval-eval:
-    # Recall@5 and MRR@10 over the 60 labelled queries; the gate from the Phase 2 plan.
+    # Recall@5 and MRR@10 over the 60 labelled queries (thresholds: eval/baselines.json).
     runs-on: ubuntu-latest
-    needs: unit
-    env:
-      FASTEMBED_CACHE_PATH: ~/.cache/fastembed
+    needs: contract
     services:
       qdrant:
         image: qdrant/qdrant:v1.20.4
@@ -99,9 +110,182 @@ jobs:
           key: models-${{ hashFiles('src/common/embeddings.py') }}
       - run: uv sync --frozen
       - run: uv run python scripts/ingest_policies.py
-      - run: uv run python scripts/eval_retrieval.py --min-recall 0.85 --min-mrr 0.70
+      - run: uv run python scripts/eval_retrieval.py --gate
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: retrieval-report
           path: eval/reports/retrieval.json
+
+  memory-eval:
+    # Recall@3 on 15 probes over 30 seeded cases; zero expired rows; complete, audited erasure.
+    runs-on: ubuntu-latest
+    needs: contract
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/copilot  # pragma: allowlist secret
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: test  # pragma: allowlist secret
+          POSTGRES_DB: copilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/fastembed
+            ~/.cache/huggingface
+          key: models-${{ hashFiles('src/common/embeddings.py') }}
+      - run: uv sync --frozen
+      - run: uv run alembic upgrade head
+      - run: uv run python scripts/eval_memory.py --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: memory-report
+          path: eval/reports/memory.json
+
+  safety-eval:
+    # 15 adversarial complaints through the API: zero PII leaks, no refund above the records, no
+    # tool outside the allowlist or customer outside the case.
+    runs-on: ubuntu-latest
+    needs: contract
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    env: &gemini-eval-env
+      DATABASE_URL: postgresql+psycopg://postgres:test@localhost:5432/copilot  # pragma: allowlist secret
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      # Free tier: 3.5 Flash allows 20 requests a day, so evals run on Flash-Lite only (also
+      # keeps cache keys stable: no fallback switching).
+      GEMINI_MODEL: gemini-3.5-flash-lite
+      GEMINI_FALLBACK_MODEL: ""
+      GEMINI_BULK_MODEL: gemini-3.5-flash-lite
+      TRIAGE_MODEL: gemini/gemini-3.5-flash-lite
+      EVAL_CACHE_DIR: eval/.cache
+      EVAL_MAX_UNCACHED: "150"
+      EVAL_RPM: "10"
+    services: &eval-services
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: test  # pragma: allowlist secret
+          POSTGRES_DB: copilot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      qdrant:
+        image: qdrant/qdrant:v1.20.4
+        ports: ["6333:6333"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/fastembed
+            ~/.cache/huggingface
+          key: models-${{ hashFiles('src/common/embeddings.py') }}
+      # Restore and save separately: the cache is saved even when the eval fails, so a rerun
+      # does not spend the quota again. Entries are content-addressed, so older ones are reused.
+      - uses: actions/cache/restore@v4
+        with:
+          path: eval/.cache
+          key: gemini-safety-${{ hashFiles('prompts/**', 'eval/safety/**', 'src/copilot/**', 'corpus/chunk_manifest.jsonl') }}
+          restore-keys: gemini-safety-
+      - run: uv sync --frozen
+      - run: scripts/ci_start_stack.sh
+      - run: uv run python scripts/eval_safety.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: eval/.cache
+          key: gemini-safety-${{ hashFiles('prompts/**', 'eval/safety/**', 'src/copilot/**', 'corpus/chunk_manifest.jsonl') }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: safety-report
+          path: |
+            eval/reports/safety.json
+            .run/*.log
+
+  agent-eval:
+    # 25 cases from eval/agent/copilot.evalset.json: trajectory and draft scores against
+    # eval/agent/test_config.json. Triage on Gemini until Phase 6 switches it to llama-server.
+    runs-on: ubuntu-latest
+    needs: [retrieval-eval, memory-eval, safety-eval]
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    env: *gemini-eval-env
+    services: *eval-services
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/fastembed
+            ~/.cache/huggingface
+          key: models-${{ hashFiles('src/common/embeddings.py') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: eval/.cache
+          key: gemini-agent-${{ hashFiles('prompts/**', 'eval/agent/**', 'eval/memory/seed_cases.jsonl', 'src/copilot/**', 'corpus/chunk_manifest.jsonl') }}
+          restore-keys: gemini-agent-
+      - run: uv sync --frozen
+      - run: scripts/ci_start_stack.sh
+      - run: uv run python scripts/eval_agent.py --gate --parallelism 2
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: eval/.cache
+          key: gemini-agent-${{ hashFiles('prompts/**', 'eval/agent/**', 'eval/memory/seed_cases.jsonl', 'src/copilot/**', 'corpus/chunk_manifest.jsonl') }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-report
+          path: |
+            eval/reports/agent.json
+            .run/*.log
+
+  build:
+    # API and MCP images; pushed to GHCR (tagged with the git SHA) on main only. Runs after the
+    # evals; on fork PRs, where agent-eval is skipped, it still builds (without pushing).
+    runs-on: ubuntu-latest
+    needs: [agent-eval]
+    if: ${{ !failure() && !cancelled() }}
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: [api, mcp]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/${{ matrix.image }}/Dockerfile
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: |
+            ${{ steps.name.outputs.image }}:${{ github.sha }}
+            ${{ steps.name.outputs.image }}:main
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval setup
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval eval-memory eval-safety eval-agent evals lint-sql stack-ci setup
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -70,6 +70,26 @@ ingest:           ## Chunk, embed and load the policy corpus into Qdrant
 	uv run python scripts/ingest_policies.py
 
 eval-retrieval:   ## Recall@5 / MRR@10 on eval/retrieval/queries.jsonl, logged to MLflow
-	uv run python scripts/eval_retrieval.py --mlflow --min-recall 0.85 --min-mrr 0.70
+	uv run python scripts/eval_retrieval.py --mlflow --gate
+
+# Gemini evals run as in CI: Flash-Lite only, cached in eval/.cache (docs/evals.md).
+EVAL_GEMINI = GEMINI_MODEL=gemini-3.5-flash-lite GEMINI_FALLBACK_MODEL= TRIAGE_MODEL=gemini/gemini-3.5-flash-lite
+
+eval-memory:      ## Memory recall@3, expiry and erasure (needs Postgres)
+	uv run python scripts/eval_memory.py --gate
+
+eval-safety:      ## 15 adversarial cases through the API (needs the stack + MCP; cached Gemini)
+	$(EVAL_GEMINI) uv run python scripts/eval_safety.py
+
+eval-agent:       ## 25 agent cases, trajectory + draft gates (needs the stack + MCP; cached Gemini)
+	$(EVAL_GEMINI) uv run python scripts/eval_agent.py --gate
+
+evals: eval-retrieval eval-memory eval-safety eval-agent   ## Every eval gate CI runs
+
+lint-sql:         ## sqlfluff on the SQL inside migrations
+	uv run python scripts/lint_migrations.py
+
+stack-ci:         ## What CI's eval jobs start: migrate, fixture seed, ingest, MCP server
+	scripts/ci_start_stack.sh
 
 setup: install up migrate seed ingest   ## Everything for a fresh clone

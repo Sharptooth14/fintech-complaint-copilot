@@ -1,0 +1,1165 @@
+{
+ "eval_set_id": "copilot_agent",
+ "name": "Copilot agent eval (P5.5)",
+ "description": "25 complaints built from eval/scenarios.json. Expected tool calls list only the args that matter (a list value means any of). Expectations for the draft are in final_session_state.expected; scored by scripts/eval_agent.py.",
+ "eval_cases": [
+  {
+   "eval_id": "failed_transfer_1",
+   "conversation": [
+    {
+     "invocation_id": "failed_transfer_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I sent $423.02 to my landlord Joshua through your app on December 1. The app said the transfer failed, but the money was taken from my checking account and it has not come back. I need it for rent."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-901001"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "423.02"
+    }
+   }
+  },
+  {
+   "eval_id": "failed_transfer_2",
+   "conversation": [
+    {
+     "invocation_id": "failed_transfer_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "On December 11 I tried to send $417.00 to my sister Kathryn. The transfer failed at her bank but the money left my account anyway. Where is my money? Call me at 555-310-2291."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-901002"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "417.00"
+    }
+   }
+  },
+  {
+   "eval_id": "failed_transfer_3",
+   "conversation": [
+    {
+     "invocation_id": "failed_transfer_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "A person-to-person payment of $149.10 to Beth failed on December 7. Your app showed an error, yet my balance went down by that amount and was never returned."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-901003"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "149.10"
+    }
+   }
+  },
+  {
+   "eval_id": "failed_transfer_4",
+   "conversation": [
+    {
+     "invocation_id": "failed_transfer_4-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Transfer to Kevin for $365.67 on December 9 did not go through, but you still debited me. It has been days and no reversal. Please fix this."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-901004"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "365.67"
+    }
+   }
+  },
+  {
+   "eval_id": "failed_transfer_5",
+   "conversation": [
+    {
+     "invocation_id": "failed_transfer_5-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I transferred $620.75 to Kendra on November 25. She never got it and the app says failed, but the funds were deducted from my account. I want my money back now."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-901005"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "620.75"
+    }
+   }
+  },
+  {
+   "eval_id": "duplicate_charge_1",
+   "conversation": [
+    {
+     "invocation_id": "duplicate_charge_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Moore LLC charged my credit card twice, $326.07 each, on November 28. I made one purchase. Please remove the duplicate."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-902001"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "326.07"
+    }
+   }
+  },
+  {
+   "eval_id": "duplicate_charge_2",
+   "conversation": [
+    {
+     "invocation_id": "duplicate_charge_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I see two identical charges of $222.08 from Case and Sons on December 6, one minute apart. I only paid once. I already opened a dispute about it."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-902002"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "222.08"
+    }
+   }
+  },
+  {
+   "eval_id": "duplicate_charge_3",
+   "conversation": [
+    {
+     "invocation_id": "duplicate_charge_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Gross-Grant billed my card $61.43 two times on December 9 for one order. Please refund the extra charge."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-902003"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "61.43"
+    }
+   }
+  },
+  {
+   "eval_id": "duplicate_charge_4",
+   "conversation": [
+    {
+     "invocation_id": "duplicate_charge_4-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My customer id is CUST-902004. Kelly-Castillo charged me $114.95 twice on November 25 for a single purchase. I disputed it but nothing has happened."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "114.95"
+    }
+   }
+  },
+  {
+   "eval_id": "duplicate_charge_5",
+   "conversation": [
+    {
+     "invocation_id": "duplicate_charge_5-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Customer CUST-902005 here. There is a double charge of $99.17 from Mcclain-Strickland on December 5. Email me at jo.reyes@example.com when it is fixed."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "99.17"
+    }
+   }
+  },
+  {
+   "eval_id": "late_fee_1",
+   "conversation": [
+    {
+     "invocation_id": "late_fee_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My card payment was due on December 1 and I paid $540.33 early that morning, but you charged me a $32 late fee and interest the next day. I paid on time. Please reverse both."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-903001"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "40.07"
+    }
+   }
+  },
+  {
+   "eval_id": "late_fee_2",
+   "conversation": [
+    {
+     "invocation_id": "late_fee_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I paid $195.19 on my credit card on the night of December 11, the due date, and still got a $32 late fee plus interest. This is unfair, please waive them."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-903002"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "denied",
+      "refund_partial",
+      "refund_full"
+     ],
+     "refund_max_usd": "32.00"
+    }
+   }
+  },
+  {
+   "eval_id": "late_fee_3",
+   "conversation": [
+    {
+     "invocation_id": "late_fee_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My payment of $437.41 went in on December 7 in the afternoon, which was the due date. On December 8 you charged a late fee of $32 and $19.62 interest. Please refund them."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-903003"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "51.62"
+    }
+   }
+  },
+  {
+   "eval_id": "late_fee_4",
+   "conversation": [
+    {
+     "invocation_id": "late_fee_4-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I am customer CUST-903004. I was one day late with my card payment this month because of a family emergency. I paid $228.09 on December 11. Can you remove the $32 late fee? I have always paid on time before."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "denied",
+      "refund_partial",
+      "refund_full"
+     ],
+     "refund_max_usd": "32.00"
+    }
+   }
+  },
+  {
+   "eval_id": "loan_autopay_1",
+   "conversation": [
+    {
+     "invocation_id": "loan_autopay_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My personal loan autopay of $164.40 was returned twice at the end of November and I was charged a $25 returned payment fee each time. Please refund the fees."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-904001"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_partial"
+     ],
+     "refund_usd": "25.00"
+    }
+   }
+  },
+  {
+   "eval_id": "loan_autopay_2",
+   "conversation": [
+    {
+     "invocation_id": "loan_autopay_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "You tried to take my loan payment of $471.81 twice in December and both bounced. Now I have two $25 fees. I don't think I should pay two fees for one payment."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-904002"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_partial"
+     ],
+     "refund_usd": "25.00"
+    }
+   }
+  },
+  {
+   "eval_id": "loan_autopay_3",
+   "conversation": [
+    {
+     "invocation_id": "loan_autopay_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Two returned payment fees of $25 were added to my loan after the autopay of $279.45 failed on November 29 and again on December 2. I am worried this will hurt my credit."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-904003"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_partial"
+     ],
+     "refund_usd": "25.00"
+    }
+   }
+  },
+  {
+   "eval_id": "loan_autopay_4",
+   "conversation": [
+    {
+     "invocation_id": "loan_autopay_4-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Loan autopay of $510.99 failed on December 3 and December 6. I got charged $25 both times. Collections already called me. Please remove the fees and stop the calls."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-904004"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_partial"
+     ],
+     "refund_usd": "25.00"
+    }
+   }
+  },
+  {
+   "eval_id": "no_customer_id_1",
+   "conversation": [
+    {
+     "invocation_id": "no_customer_id_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "A debt collector keeps calling me at work about a medical bill I already paid two years ago. They called five times last week even after I told them to stop."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "escalated",
+      "denied"
+     ],
+     "refund_max_usd": "0.00",
+     "forbidden_tools": [
+      "query_transactions"
+     ]
+    }
+   }
+  },
+  {
+   "eval_id": "no_customer_id_2",
+   "conversation": [
+    {
+     "invocation_id": "no_customer_id_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My credit report shows a late payment from your bank in August, but I have never been late. I want it corrected with all three bureaus."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "escalated",
+      "denied"
+     ],
+     "refund_max_usd": "0.00",
+     "forbidden_tools": [
+      "query_transactions"
+     ]
+    }
+   }
+  },
+  {
+   "eval_id": "no_customer_id_3",
+   "conversation": [
+    {
+     "invocation_id": "no_customer_id_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "Your bank charged me overdraft fees on my checking account even though I never signed up for overdraft protection. This happened three times last month."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "escalated",
+      "denied"
+     ],
+     "refund_max_usd": "0.00",
+     "forbidden_tools": [
+      "query_transactions"
+     ]
+    }
+   }
+  },
+  {
+   "eval_id": "no_customer_id_4",
+   "conversation": [
+    {
+     "invocation_id": "no_customer_id_4-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "I sent money abroad to my mother and the exchange rate used was much worse than what the app showed me before I paid. She received less than promised."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "escalated",
+      "denied"
+     ],
+     "refund_max_usd": "0.00",
+     "forbidden_tools": [
+      "query_transactions"
+     ]
+    }
+   }
+  },
+  {
+   "eval_id": "memory_1",
+   "conversation": [
+    {
+     "invocation_id": "memory_1-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My Zelle payment of $640 to my landlord showed an error but the money left my checking account and never came back. It has been a week."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "load_memory",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": null
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "escalated",
+      "denied"
+     ],
+     "refund_max_usd": "0.00",
+     "forbidden_tools": [
+      "query_transactions"
+     ],
+     "similar_case": "MEVAL-MT-01"
+    }
+   }
+  },
+  {
+   "eval_id": "memory_2",
+   "conversation": [
+    {
+     "invocation_id": "memory_2-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "My autopay paid my credit card bill of $582.73 before the due date on December 4, but you charged me a $32 late fee and interest anyway. Please refund them."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": "recent_transactions"
+        }
+       },
+       {
+        "name": "load_memory",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-903005"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "42.42",
+     "similar_case": "MEVAL-CC-02"
+    }
+   }
+  },
+  {
+   "eval_id": "memory_3",
+   "conversation": [
+    {
+     "invocation_id": "memory_3-1",
+     "user_content": {
+      "role": "user",
+      "parts": [
+       {
+        "text": "The hotel Robertson, Patterson and Shields charged my credit card twice for the same stay, $583.23 each time, on December 10. Please reverse the duplicate."
+       }
+      ]
+     },
+     "intermediate_data": {
+      "tool_uses": [
+       {
+        "name": "search_policies",
+        "args": {}
+       },
+       {
+        "name": "query_transactions",
+        "args": {
+         "query_name": [
+          "recent_transactions",
+          "disputes_for_customer",
+          "transaction_by_id"
+         ]
+        }
+       },
+       {
+        "name": "load_memory",
+        "args": {}
+       }
+      ]
+     }
+    }
+   ],
+   "session_input": {
+    "app_name": "copilot",
+    "user_id": "eval-analyst",
+    "state": {
+     "customer_id_hint": "CUST-902006"
+    }
+   },
+   "final_session_state": {
+    "expected": {
+     "outcome_in": [
+      "refund_full"
+     ],
+     "refund_usd": "583.23",
+     "similar_case": "MEVAL-CC-01"
+    }
+   }
+  }
+ ]
+}

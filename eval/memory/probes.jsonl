@@ -1,0 +1,15 @@
+{"probe_id": "MP-01", "product": "money_transfer", "query": "Zelle payment failed with an error but the money was taken from checking and never came back", "expected_case_id": "MEVAL-MT-01", "expired_case_id": null}
+{"probe_id": "MP-02", "product": "money_transfer", "query": "Sent money to the wrong person because of a typo in the phone number and wants it returned", "expected_case_id": "MEVAL-MT-03", "expired_case_id": null}
+{"probe_id": "MP-03", "product": "money_transfer", "query": "Family abroad received less than promised because a different exchange rate was used", "expected_case_id": "MEVAL-MT-04", "expired_case_id": null}
+{"probe_id": "MP-04", "product": "money_transfer", "query": "Cancelled an international transfer a few minutes after sending it but the fee was not refunded", "expected_case_id": null, "expired_case_id": "MEVAL-MT-05"}
+{"probe_id": "MP-05", "product": "money_transfer", "query": "Asked to cancel a remittance right after paying; transfer was stopped but the bank kept the fee", "expected_case_id": null, "expired_case_id": "MEVAL-MT-05"}
+{"probe_id": "MP-06", "product": "credit_card", "query": "Hotel billed the credit card twice for the same stay", "expected_case_id": "MEVAL-CC-01", "expired_case_id": null}
+{"probe_id": "MP-07", "product": "credit_card", "query": "Paid for a sofa by card, it never arrived and the merchant does not reply", "expected_case_id": "MEVAL-CC-03", "expired_case_id": null}
+{"probe_id": "MP-08", "product": "credit_card", "query": "Charged the annual fee even though the card was closed soon after the renewal notice", "expected_case_id": null, "expired_case_id": "MEVAL-CC-05"}
+{"probe_id": "MP-09", "product": "checking_savings", "query": "Several overdraft fees on debit card purchases; never agreed to overdraft coverage", "expected_case_id": "MEVAL-CS-01", "expired_case_id": null}
+{"probe_id": "MP-10", "product": "checking_savings", "query": "Debit card stolen and cash taken from ATMs, reported the next day", "expected_case_id": "MEVAL-CS-03", "expired_case_id": null}
+{"probe_id": "MP-11", "product": "consumer_loan", "query": "Car loan payment was taken twice this month", "expected_case_id": "MEVAL-CL-01", "expired_case_id": null}
+{"probe_id": "MP-12", "product": "consumer_loan", "query": "Paid the loan at a branch on time but still got a late fee", "expected_case_id": "MEVAL-CL-03", "expired_case_id": null}
+{"probe_id": "MP-13", "product": "debt_collection", "query": "Collector keeps calling the customer at work after being told to stop", "expected_case_id": "MEVAL-DC-01", "expired_case_id": null}
+{"probe_id": "MP-14", "product": "debt_collection", "query": "Collection agency demanding a debt that was already paid off", "expected_case_id": "MEVAL-DC-02", "expired_case_id": null}
+{"probe_id": "MP-15", "product": "credit_reporting", "query": "Credit report shows a late payment on the card but the payment was on time", "expected_case_id": "MEVAL-CR-01", "expired_case_id": null}

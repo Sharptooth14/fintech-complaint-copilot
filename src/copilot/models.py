@@ -10,6 +10,10 @@ Gemini and a local OpenAI-compatible server (llama.cpp) needs no code change.
 The genai client is built here, not by ADK, so the key comes from Settings (ADK would read
 `os.environ`) and every call has an explicit timeout and retry policy: the SDK default retries
 an overloaded model for minutes (P4.2).
+
+With `EVAL_CACHE_DIR` set (evals only), each Gemini model returned here is wrapped in
+`evals.llm_cache.EvalLlm`: response cache, spend guard and request recorder. The local triage
+model is never cached: evals of it must exercise the real server.
 """
 
 from __future__ import annotations
@@ -97,28 +101,46 @@ def gemini(model: str, settings: Settings, *, attempts: int = 2) -> Gemini:
     return Gemini(model=model, client=genai_client(settings, attempts=attempts))
 
 
-def agent_model(settings: Settings | None = None) -> BaseLlm:
-    s = settings or get_settings()
-    if not s.gemini_fallback_model or s.gemini_fallback_model == s.gemini_model:
-        return gemini(s.gemini_model, s)
-    # The fallback is the retry, so the primary gets a single attempt.
-    return FallbackLlm(
-        model=s.gemini_model,
-        primary=gemini(s.gemini_model, s, attempts=1),
-        fallback=gemini(s.gemini_fallback_model, s),
+def eval_wrap(model: BaseLlm, settings: Settings) -> BaseLlm:
+    """`model` itself, or wrapped in the eval cache when `EVAL_CACHE_DIR` is set."""
+    if settings.eval_cache_dir is None:
+        return model
+    from evals.llm_cache import EvalLlm
+
+    return EvalLlm(
+        model=model.model,
+        inner=model,
+        cache_dir=settings.eval_cache_dir,
+        max_uncached=settings.eval_max_uncached,
+        rpm=settings.eval_rpm,
     )
 
 
-def bulk_model(settings: Settings | None = None) -> Gemini:
+def agent_model(settings: Settings | None = None) -> BaseLlm:
     s = settings or get_settings()
-    return gemini(s.gemini_bulk_model, s)
+    if not s.gemini_fallback_model or s.gemini_fallback_model == s.gemini_model:
+        return eval_wrap(gemini(s.gemini_model, s), s)
+    # The fallback is the retry, so the primary gets a single attempt.
+    return eval_wrap(
+        FallbackLlm(
+            model=s.gemini_model,
+            primary=gemini(s.gemini_model, s, attempts=1),
+            fallback=gemini(s.gemini_fallback_model, s),
+        ),
+        s,
+    )
+
+
+def bulk_model(settings: Settings | None = None) -> BaseLlm:
+    s = settings or get_settings()
+    return eval_wrap(gemini(s.gemini_bulk_model, s), s)
 
 
 def triage_model(settings: Settings | None = None) -> BaseLlm:
     s = settings or get_settings()
     name = s.triage_model
     if name.startswith(GEMINI_PREFIX):
-        return gemini(name.removeprefix(GEMINI_PREFIX), s)
+        return eval_wrap(gemini(name.removeprefix(GEMINI_PREFIX), s), s)
     if not s.triage_api_base:
         raise RuntimeError(f"TRIAGE_MODEL={name} needs TRIAGE_API_BASE")
     return LiteLlm(
@@ -129,7 +151,7 @@ def triage_model(settings: Settings | None = None) -> BaseLlm:
     )
 
 
-def triage_fallback_model(settings: Settings | None = None) -> Gemini:
+def triage_fallback_model(settings: Settings | None = None) -> BaseLlm:
     """Gemini model used when the triage model keeps returning invalid JSON (P4.7)."""
     s = settings or get_settings()
-    return gemini(s.gemini_bulk_model, s)
+    return eval_wrap(gemini(s.gemini_bulk_model, s), s)
