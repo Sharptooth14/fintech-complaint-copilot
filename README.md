@@ -5,7 +5,8 @@ relevant policy clauses and the customer's transactions, recalls similar settled
 drafts a cited resolution note that a human analyst approves.
 
 Built with Google ADK (multi-agent), a custom MCP server, pgvector long-term memory, a QLoRA
-fine-tuned Qwen3.5-2B served on CPU, MLflow and GitHub Actions eval gates.
+fine-tuned Qwen3.5-4B served by llama.cpp (GPU when present, CPU otherwise), MLflow and GitHub
+Actions eval gates.
 
 > Status: under construction (Phases 1–3 done: data layer, MCP server, serving spike). Results tables land here as runs complete.
 
@@ -45,6 +46,8 @@ for a fictional lender. Measured resource use is in [docs/environment.md](docs/e
 | Policy retrieval (60 labelled queries) | Recall@5 0.867, MRR@10 0.863 (hybrid dense + BM25, deterministic RRF) | [docs/retrieval.md](docs/retrieval.md) |
 | MCP tool latency (container, CPU) | search p50 26 ms; named query p50 11 ms | [docs/mcp.md](docs/mcp.md) |
 | Triage serving, stock Qwen3.5-2B Q4_K_M on a 4-core i5-8250U | llama.cpp: median 9.7 s, p95 18–19 s, 2.0 GB · Magnitude 0.3.47: median 12–15 s, p95 21–24 s, 2.5 GB · llama.cpp ships | [docs/serving.md](docs/serving.md) |
+| Triage model size, stock Qwen3.5 on an RTX 3060 Laptop (6 GB) | 2B: 0.42 s, product 65% · **4B: 0.94 s, product 90%, 2.9 GB VRAM** · 9B Q3_K_M: 1.40 s, 85% · 4B on CPU: 11.9 s median · 4B ships | [docs/serving.md](docs/serving.md#model-size-2026-12-21) |
 
 Design decisions: [ADR 0001](docs/adr/0001-scope-and-framing.md) (scope and framing),
-[ADR 0002](docs/adr/0002-named-queries-over-text-to-sql.md) (named queries over text-to-SQL).
+[ADR 0002](docs/adr/0002-named-queries-over-text-to-sql.md) (named queries over text-to-SQL),
+[ADR 0005](docs/adr/0005-local-triage-model.md) (Qwen3.5-4B local model for triage only).

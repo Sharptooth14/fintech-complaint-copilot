@@ -11,8 +11,11 @@ complaints one at a time. Requests stream, so time to first token splits prompt 
 generation when the server does not report its own `timings` (llama-server does).
 
 Peak RAM is the RSS of the process listening on the server port (plus its children), sampled
-every 200 ms; pass --pid when the port lookup cannot see the process. `--threads` and `--ctx` are
-labels for the run: they must match how the server was started.
+every 200 ms; pass --pid when the port lookup cannot see the process. When nvidia-smi is present,
+peak GPU memory in use is sampled too. It covers the whole device (WSL's nvidia-smi has no
+per-process view), so the reading after the server loaded, before any request, is logged as well.
+`--threads`, `--ctx` and `--gpu-layers` are labels for the run: they must match how the server
+was started.
 """
 
 from __future__ import annotations
@@ -20,7 +23,9 @@ from __future__ import annotations
 import argparse
 import json
 import platform
+import shutil
 import statistics
+import subprocess
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -78,6 +83,7 @@ class RamSampler(threading.Thread):
         self.interval = interval
         self.peak_rss = 0
         self.peak_system_used = 0
+        self.peak_vram_mb = 0.0
         self._halt = threading.Event()
 
     def _rss(self) -> int:
@@ -95,11 +101,47 @@ class RamSampler(threading.Thread):
         while not self._halt.is_set():
             self.peak_rss = max(self.peak_rss, self._rss())
             self.peak_system_used = max(self.peak_system_used, psutil.virtual_memory().used)
+            self.peak_vram_mb = max(self.peak_vram_mb, gpu_mem_used_mb() or 0.0)
             self._halt.wait(self.interval)
 
     def stop(self) -> None:
         self._halt.set()
         self.join()
+
+
+def gpu_mem_used_mb() -> float | None:
+    """GPU memory in use on device 0 (MiB), or None without nvidia-smi."""
+    smi = shutil.which("nvidia-smi")
+    if smi is None:
+        return None
+    try:
+        out = subprocess.run(  # noqa: S603 - fixed arguments, resolved binary
+            [smi, "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-i", "0"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        ).stdout
+        return float(out.strip().splitlines()[0])
+    except (subprocess.SubprocessError, ValueError, IndexError):
+        return None
+
+
+def gpu_name() -> str:
+    smi = shutil.which("nvidia-smi")
+    if smi is None:
+        return "none"
+    try:
+        out = subprocess.run(  # noqa: S603 - fixed arguments, resolved binary
+            [smi, "--query-gpu=name", "--format=csv,noheader", "-i", "0"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        ).stdout
+        return out.strip().splitlines()[0] or "none"
+    except (subprocess.SubprocessError, IndexError):
+        return "none"
 
 
 def find_server_pid(base_url: str) -> int | None:
@@ -279,6 +321,7 @@ def summarize(results: list[Result], sampler: RamSampler) -> dict[str, float]:
         "schema_valid_rate": sum(r.schema_valid for r in results) / n,
         "peak_rss_mb": sampler.peak_rss / 2**20,
         "peak_system_used_mb": sampler.peak_system_used / 2**20,
+        "peak_vram_mb": sampler.peak_vram_mb if gpu_mem_used_mb() is not None else None,
     }
     for f in LABEL_FIELDS:
         m[f"acc_{f}"] = sum(r.correct.get(f, False) for r in results) / n
@@ -310,7 +353,10 @@ def log_mlflow(
     with mlflow.start_run(run_name=run_name) as run:
         mlflow.log_params(params)
         mlflow.set_tags(
-            {k: params[k] for k in ("engine", "quant", "threads", "grammar", "engine_version")}
+            {
+                k: params[k]
+                for k in ("engine", "quant", "threads", "gpu_layers", "grammar", "engine_version")
+            }
         )
         mlflow.log_metrics(metrics)
         for path in artifacts:
@@ -326,10 +372,13 @@ def main() -> None:
     parser.add_argument("--engine-version", default="unknown")
     parser.add_argument("--base-url", default="http://localhost:8080/v1")
     parser.add_argument("--model", help="model id sent in requests (default: first in /models)")
-    parser.add_argument("--gguf", default="unsloth/Qwen3.5-2B-GGUF:Qwen3.5-2B-Q4_K_M.gguf")
+    parser.add_argument("--gguf", default="unsloth/Qwen3.5-4B-GGUF:Qwen3.5-4B-Q4_K_M.gguf")
     parser.add_argument("--quant", default="Q4_K_M")
     parser.add_argument("--threads", default="default", help="label; must match the server")
     parser.add_argument("--ctx", default="2048", help="label; must match the server")
+    parser.add_argument(
+        "--gpu-layers", default="0", help="label (llama.cpp -ngl, or 'auto'); must match the server"
+    )
     parser.add_argument("--grammar", action="store_true", help="send a json_schema response_format")
     parser.add_argument("--extra-body", default="{}", help="JSON merged into every request body")
     parser.add_argument("--pid", type=int, help="server pid for RAM sampling")
@@ -344,7 +393,9 @@ def main() -> None:
     system = PROMPT.read_text()
     complaints = load_complaints()[: args.limit]
     run_name = args.run_name or (
-        f"{args.engine}-t{args.threads}-{'grammar' if args.grammar else 'free'}"
+        f"{args.engine}-t{args.threads}"
+        f"{'' if args.gpu_layers == '0' else f'-ngl{args.gpu_layers}'}"
+        f"-{'grammar' if args.grammar else 'free'}"
     )
     pid = args.pid or find_server_pid(base_url)
     if pid is None:
@@ -353,6 +404,7 @@ def main() -> None:
     client = httpx.Client(timeout=args.timeout)
     model = args.model or resolve_model(client, base_url)
     freq_before = psutil.cpu_freq()
+    vram_before = gpu_mem_used_mb()
 
     for i, text in enumerate(WARMUP, 1):
         raw = stream_request(client, base_url, build_body(model, system, text, args.grammar, extra))
@@ -389,6 +441,7 @@ def main() -> None:
         "gguf": args.gguf,
         "quant": args.quant,
         "threads": args.threads,
+        "gpu_layers": args.gpu_layers,
         "ctx": args.ctx,
         "grammar": "on" if args.grammar else "off",
         "temperature": 0,
@@ -398,6 +451,8 @@ def main() -> None:
         "cpu": platform.processor() or platform.machine(),
         "cpu_freq_mhz_before": round(freq_before.current) if freq_before else "n/a",
         "cpu_freq_mhz_after": round(freq_after.current) if freq_after else "n/a",
+        "gpu": gpu_name(),
+        "vram_before_mb": round(vram_before) if vram_before is not None else "n/a",
     }
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)

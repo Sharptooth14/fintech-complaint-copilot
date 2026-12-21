@@ -34,7 +34,7 @@ video. Resume bullets contain only numbers produced by real runs.
 | 0002 | Named queries over text-to-SQL (written in Phase 2) |
 | 0003 | Sequential agent over a free-form planner |
 | 0004 | Custom pgvector memory over Vertex AI Memory Bank |
-| 0005 | 2B local model for triage only; Gemini for multi-step reasoning |
+| 0005 | 4B local model for triage only; Gemini for multi-step reasoning (written 2026-12-21, model-size runs) |
 | 0006 | MLflow only (over Langfuse / Phoenix / W&B) |
 | 0007 | Gateway vs in-app router (written in Phase 7) |
 

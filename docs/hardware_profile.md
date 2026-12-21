@@ -1,6 +1,7 @@
 # Hardware profile
 
-The laptop every local number in this repo was measured on (Phase 3, 2026-12-21).
+The laptop the Phase 1–3 numbers were measured on (2026-12-21). A second laptop with a GPU,
+used from the model-size runs on, is [below](#gpu-laptop).
 
 ## Machine
 
@@ -43,3 +44,26 @@ no accelerators. Memory limits are automatic (`magnitude memory show`).
   else.
 - With about 2 GB for the model server, the full stack (Docker services, model server, API)
   stays under about 5 GB of the 11 GB.
+
+## GPU laptop
+
+Second development machine, used for the GPU serving runs and the model-size decision
+(2026-12-21, `docs/serving.md`).
+
+| Item | Value |
+| --- | --- |
+| CPU | Intel Core i5-11300H (Tiger Lake), WSL sees 3 cores / 6 logical CPUs |
+| GPU | NVIDIA GeForce RTX 3060 Laptop GPU, 6 GB VRAM, compute capability 8.6, driver with CUDA 13.5 |
+| Memory | 12 GB visible to WSL2 |
+| OS | Windows + WSL2 (kernel 6.6), Ubuntu 26.04 LTS, systemd on |
+| Docker | Docker Engine (docker-ce) inside WSL, Compose and Buildx plugins |
+
+What it means for serving:
+
+- `nvidia-smi` works inside WSL and llama.cpp's prebuilt CUDA build (with the bundled CUDA
+  runtime) runs without a CUDA toolkit. `nvidia-smi` shows only device totals, not per-process
+  memory; the idle Windows desktop holds about 0.24 GB of VRAM.
+- `llama-bench`, Qwen3.5-2B Q4_K_M (pp512 / tg64): CUDA 6,192 / 174 tokens/s; CPU 4 threads
+  129 / 19.4, about 2× the i5-8250U. Four threads is still the best decode setting.
+- 6 GB holds the 4B Q4_K_M (2.9 GB) with room to spare, the 9B only at Q3_K_M/IQ4_XS (4.4–4.7 GB).
+- Magnitude's `magnitude hardware` reports "CUDA acceleration · in use" here.

@@ -1,6 +1,7 @@
 # Phase 6: Fine-tune (QLoRA on free Colab)
 
-**Goal:** a QLoRA-fine-tuned Qwen3.5-2B that turns a redacted complaint into one `TriageResult`
+**Goal:** a QLoRA-fine-tuned Qwen3.5-4B ([ADR 0005](../docs/adr/0005-local-triage-model.md); the plan
+was 2B until 2026-12-21) that turns a redacted complaint into one `TriageResult`
 JSON object, and that, quantized to GGUF Q4_K_M on this laptop, beats the 5-shot base model on
 product and issue macro-F1 with ≥ 99% valid JSON. It is registered in MLflow as `champion` and serves
 triage locally.
@@ -44,8 +45,9 @@ schema). Data prep (P6.1–P6.8) can start right after Phase 1.
 | System | Where | Notes |
 | --- | --- | --- |
 | TF-IDF + logistic regression | Local, `scripts/baseline_tfidf.py` | Product and issue only |
-| Qwen3.5-2B base, zero-shot | Colab (vLLM or HF generate) | Same prompt as fine-tune |
-| Qwen3.5-2B base, 5-shot | Colab | 5 fixed examples, one per main product |
+| Qwen3.5-4B base, zero-shot | Colab (vLLM or HF generate) | Same prompt as fine-tune |
+| Qwen3.5-4B base, 5-shot | Colab | 5 fixed examples, one per main product |
+| Qwen3.5-2B base, zero-shot | Colab | Size reference for ADR 0005 |
 | Gemini Flash, zero-shot | Local, cached | Reference ceiling; batch it to save quota |
 | Fine-tuned 16-bit | Colab | Gain from training |
 | Fine-tuned GGUF Q4_K_M | Laptop, chosen engine | What actually ships |
@@ -58,7 +60,7 @@ confused issue pairs.
 
 | Setting | Value |
 | --- | --- |
-| Base | Qwen3.5-2B Unsloth 4-bit checkpoint (exact id confirmed in the Unsloth catalog; fallback Qwen3-1.7B) |
+| Base | Qwen3.5-4B Unsloth 4-bit checkpoint (exact id confirmed in the Unsloth catalog; fallback Qwen3.5-2B) |
 | Method | QLoRA, NF4 base, LoRA on q,k,v,o,gate,up,down |
 | r / alpha / dropout | 16 / 16 / 0 |
 | Max seq length | 1,024 |
@@ -75,7 +77,7 @@ confused issue pairs.
 
 1. Save the LoRA adapter, push it to a private HF repo.
 2. Merge and export GGUF Q4_K_M (Unsloth GGUF export); push it to the public HF repo
-   `Sharptooth14/complaint-triage-qwen3.5-2b-gguf` with a model card (data, labels, metrics,
+   `Sharptooth14/complaint-triage-qwen3.5-4b-gguf` with a model card (data, labels, metrics,
    limits, silver-label caveat).
 3. `scripts/import_colab_runs.py`: replay params, metrics and artifacts from the zipped `mlruns`
    into the local server with `source=colab`.
@@ -124,9 +126,10 @@ confused issue pairs.
 | Risk | Mitigation |
 | --- | --- |
 | Colab session cut short or no T4 | Checkpoints every 50 steps; resume; Kaggle 2× T4 backup |
-| Fine-tuned model doesn't clearly beat 5-shot base | Report it honestly; try 0.8B vs 2B, more data, label cleanup; analysis is still the story |
+| Fine-tuned model doesn't clearly beat 5-shot base | Report it honestly; try 2B vs 4B, more data, label cleanup; analysis is still the story |
 | Gemini daily quota limits silver labelling | Start early (week 1); batch 20 per call; cache; rules cover the obvious highs |
-| Qwen3.5-2B not in Unsloth or GGUF export broken | Fallback base Qwen3-1.7B; record in ADR |
+| Qwen3.5-4B not in Unsloth or GGUF export broken | Fallback base Qwen3.5-2B, then Qwen3-1.7B; record in ADR 0005 |
+| 4B too slow on CPU-only serving (p95 over 20 s) | Shorter prompt after fine-tuning; serve on the GPU where there is one; 2B fallback (ADR 0005) |
 | Class imbalance (credit_reporting dominates CFPB) | Stratified sampling with a per-product cap; macro-F1 as the headline metric |
 
 ## Gate

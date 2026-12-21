@@ -4,16 +4,29 @@ Phase 3 spike: which engine serves the triage GGUF on this laptop, Magnitude or 
 `llama-server`. Both expose an OpenAI-compatible endpoint that ADK reaches through `LiteLlm`, so
 the choice changes only `TRIAGE_API_BASE`.
 
+**Current triage model: Qwen3.5-4B Q4_K_M** (since 2026-12-21, [ADR 0005](adr/0005-local-triage-model.md);
+see [Model size](#model-size-2026-12-21)). The engine comparison below was run with the 2B.
+
 ## Test model
 
-The fine-tuned model does not exist yet (Phase 6), so the spike uses the stock base model.
+The fine-tuned model does not exist yet (Phase 6), so the spike uses the stock base model. The
+engine spike ran on the 2B; the model-size runs added the 4B and 9B from the same family.
 
-| Item | Value |
-| --- | --- |
-| Repo | [`unsloth/Qwen3.5-2B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) at commit `f6d5376be1edb4d416d56da11e5397a961aca8ae` (Apache-2.0) |
-| File | `Qwen3.5-2B-Q4_K_M.gguf`, 1,280,835,840 bytes (1.18 GiB, 1.88 B params) |
-| sha256 | `aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223` |
-| Local path | `models/Qwen3.5-2B-Q4_K_M.gguf` (gitignored) |
+| Item | 2B (engine spike) | 4B (ships) |
+| --- | --- | --- |
+| Repo | [`unsloth/Qwen3.5-2B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) @ `f6d5376be1edb4d416d56da11e5397a961aca8ae` | [`unsloth/Qwen3.5-4B-GGUF`](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) @ `e87f176479d0855a907a41277aca2f8ee7a09523` |
+| File | `Qwen3.5-2B-Q4_K_M.gguf`, 1,280,835,840 bytes | `Qwen3.5-4B-Q4_K_M.gguf`, 2,740,937,888 bytes |
+| sha256 | `aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223` | `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4` |
+| License | Apache-2.0 | Apache-2.0 |
+
+Files go in `models/` (gitignored):
+
+```bash
+curl -fL -o models/Qwen3.5-4B-Q4_K_M.gguf \
+  https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf
+```
+
+The 2B used for the engine spike:
 
 ```bash
 curl -fL -o models/Qwen3.5-2B-Q4_K_M.gguf \
@@ -31,12 +44,18 @@ serving half of open question Q2. Unsloth's GGUF export of a fine-tune is checke
 - The binary needs `libgomp.so.1`. CI runners have it; on a minimal WSL Ubuntu run
   `sudo apt-get install -y libgomp1` (or `apt download libgomp1` and copy the library next to
   the binary, which is what this laptop does).
-- `scripts/start_model_server.sh` installs the pinned release if needed, starts the server and
-  waits for `/v1/models`:
+- With an NVIDIA GPU the same release's `llama-b13565-bin-ubuntu-cuda-13.5-x64.tar.gz` plus
+  `cudart-llama-b13565-bin-ubuntu-cuda-13.5-x64.tar.gz` (CUDA runtime and cuBLAS) need only the
+  driver, no CUDA toolkit.
+- `scripts/start_model_server.sh` installs the pinned release if needed (the CUDA build when
+  `nvidia-smi` sees a GPU, `TRIAGE_GPU_LAYERS=0` forces the CPU), starts the server and waits
+  for `/v1/models`. It never uses a `llama-server` found on `PATH`, and puts the release's own
+  directory first on `LD_LIBRARY_PATH`: another llama.cpp build's `libggml` there made b13565
+  fail with "CPU backend is not loaded". The command it runs:
 
 ```bash
-llama-server -m models/Qwen3.5-2B-Q4_K_M.gguf -a complaint-triage -c 2048 -np 1 -t 4 \
-  --cache-ram 0 --reasoning off --host 0.0.0.0 --port 8080
+llama-server -m models/Qwen3.5-4B-Q4_K_M.gguf -a complaint-triage -c 2048 -np 1 -t 4 \
+  -ngl 99 --cache-ram 0 --reasoning off --host 0.0.0.0 --port 8080   # -ngl 0 without a GPU
 ```
 
 ### Gotchas found in the spike
@@ -112,6 +131,86 @@ Reading the table:
 - Latency tracks complaint length: the two 600-token complaints take 17–19 s on llama.cpp, so p95
   sits near the 20 s budget. The spec's 700-token truncation keeps it bounded.
 
+### Results on a GPU laptop (2026-12-21)
+
+Same model, workload and flags on a second laptop: i5-11300H (WSL sees 3 cores, 6 logical
+CPUs, 12 GB), RTX 3060 Laptop GPU with 6 GB VRAM, CUDA 13.5 driver, Docker stack up, on power.
+llama.cpp is the same release in two builds: `bin-ubuntu-x64` (CPU) and `bin-ubuntu-cuda-13.5-x64`
+with `-ngl 99` (all layers on the GPU). Magnitude 0.3.47 picked CUDA by itself (context pinned
+at 4K, as before). VRAM is the device's peak memory in use from `nvidia-smi`, which in WSL has
+no per-process view; the idle desktop holds about 0.24 GB of it.
+
+| Run (MLflow) | Engine | Device | Schema | Median | p95 | TTFT p50 | Prompt tok/s | Gen tok/s | Peak RSS | VRAM | Valid JSON |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ab86821c` | llama.cpp b13565 | GPU, `-ngl 99` | off | 0.42 s | 0.48 s | 0.08 s | 3,148 | 150 | 1.09 GB | 1.45 GB | 100% |
+| `fe74869d` (repeat) | llama.cpp b13565 | GPU, `-ngl 99` | off | **0.41 s** | **0.47 s** | 0.08 s | 3,198 | 151 | 1.09 GB | 1.45 GB | 100% |
+| `b65d98c2` | llama.cpp b13565 | GPU, `-ngl 99` | on | 0.42 s | 0.60 s | 0.09 s | 3,116 | 144 | 1.09 GB | 1.45 GB | 100% |
+| `9e32a6b4` | Magnitude 0.3.47 | GPU (auto) | off | **0.41 s** | **0.47 s** | 0.10 s | 3,474 | 161 | 3.04 GB* | 2.62 GB | 100% |
+| `b2697a40` | Magnitude 0.3.47 | GPU (auto) | off | 0.41 s | 0.47 s | 0.09 s | 3,493 | **162** | 2.70 GB* | 2.58 GB | 100% |
+| `398f893d` | Magnitude 0.3.47 | GPU (auto) | on | 0.47 s | 0.54 s | 0.09 s | 3,503 | 135 | 2.93 GB* | 2.62 GB | 100% |
+| `67fbca1d` | llama.cpp b13565 | CPU, 4 threads | off | 4.57 s | 8.16 s | 1.75 s | 111 | 17.5 | 1.99 GB | — | 100% |
+| `df18dcb6` | llama.cpp b13565 | CPU, 4 threads | on | 4.58 s | 7.89 s | 1.73 s | 114 | 17.7 | 1.99 GB | — | 100% |
+
+\* Magnitude was still assessing other GGUFs it found on this machine (Ollama's store) during
+the runs, so its RSS includes that work and grew from run to run.
+
+`llama-bench` (pp512 / tg64): CUDA 6,192 / 174 tokens/s; CPU 3 threads 112 / 16.9, 4 threads
+129 / 19.4, 6 threads 145 / 17.1. Four threads is still the best decode setting on the CPU.
+
+Stock-model accuracy is unchanged: product 65%, urgency 65–70%, regulation hint 60–65%,
+customer id 100%.
+
+Reading the table:
+
+- **On the GPU the engine does not matter for latency.** Both have a median of 0.41 s and a p95
+  of 0.47 s, about 24× faster than the CPU laptop's 9.7 s. Time to first token is under
+  0.1 s, so generating the ~50 output tokens is most of it.
+- **llama.cpp needs about half the VRAM** (1.45 vs 2.6 GB with the desktop's 0.24 GB in both;
+  part of the gap is Magnitude's 4K context against 2K) and 1.1 GB of host RAM against 2.7–3.0
+  GB. Either fits in 6 GB; llama.cpp leaves more room for a larger model or quant.
+- **The schema costs a little decoding on the GPU** (144 vs 150 tokens/s on llama.cpp, 135 vs
+  162 on Magnitude), well under 0.1 s per request. On the CPU it was free in this run.
+- **The CPU on this laptop is 2× the first laptop's** (median 4.6 s vs 9.7 s, generation
+  17.5 vs 9.5 tokens/s), so the 20 s budget holds without a GPU too.
+
+The decision below stands: the GPU results tie on speed, and llama.cpp still wins on memory
+and simplicity. On a machine with an NVIDIA GPU, run the CUDA build with `-ngl 99`.
+
+## Model size (2026-12-21)
+
+The engine runs left the GPU mostly idle, so the same benchmark (schema on, 20 complaints)
+ran the bigger Qwen3.5 models on the GPU laptop: everything in the family that fits 6 GB of VRAM
+fully offloaded. Files: 4B as above; 9B from `unsloth/Qwen3.5-9B-GGUF` @
+`3885219b6810b007914f3a7950a8d1b469d598a5`, `Qwen3.5-9B-Q3_K_M.gguf` (4.67 GB, sha256
+`8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393`) and `Qwen3.5-9B-IQ4_XS.gguf`
+(5.17 GB, sha256 `7e918aeca06c52bcb528ea6b04b4ec957e75ee8c0a73138854c0dfcf371ea429`).
+
+| Run (MLflow) | Model | Device | Median | p95 | Gen tok/s | VRAM | RSS | Product | Urgency | Reg. hint |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `b65d98c2` | 2B Q4_K_M | GPU | 0.42 s | 0.60 s | 144 | 1.45 GB | 1.09 GB | 65% | 65% | 65% |
+| `ad122508` | **4B Q4_K_M** | GPU | 0.94 s | 1.06 s | 73 | 2.94 GB | 1.28 GB | **90%** | 85% | 75% |
+| `7c67cfb0` | 9B Q3_K_M | GPU | 1.40 s | 1.57 s | 48 | 4.39 GB | 1.21 GB | 85% | 85% | **90%** |
+| `bd52b348` | 9B IQ4_XS | GPU | 1.43 s | 1.63 s | 52 | 4.74 GB | 1.32 GB | 70% | **90%** | 85% |
+| `df18dcb6` | 2B Q4_K_M | CPU, 4 threads | 4.58 s | 7.89 s | 17.7 | — | 1.99 GB | 65% | 70% | 65% |
+| `e6ceca63` | **4B Q4_K_M** | CPU, 4 threads | 11.9 s | 20.3 s | 7.8 | — | 4.38 GB | **90%** | 85% | 85% |
+| `16a5ce70` | 9B Q3_K_M | CPU, 4 threads | 25.6 s | 35.1 s | 4.6 | — | 6.50 GB | 85% | 80% | **90%** |
+
+All runs: 100% schema-valid JSON, customer id 100%. Each complaint is 5 points, so differences
+of one or two complaints between the 4B and the 9B are noise; the jump from the 2B is not.
+
+- **Stock 4B and 9B are 20–25 points better than the stock 2B** on product and urgency, before
+  any fine-tuning.
+- **On the GPU all of them are interactive** (p95 ≤ 1.6 s). The 9B leaves about 1.3 GB of the
+  6 GB free; the 4B about 3 GB.
+- **On the CPU the 9B is out** (median 26 s). The 4B's median fits the 20 s budget on this
+  laptop but its p95 does not, and the i5-8250U ran the 2B at half this CPU's speed, so the 4B
+  there would be near a 24 s median (estimated, not measured). CI's runners are CPU only.
+- **The 4B can be fine-tuned on this GPU** (QLoRA, about 3 GB of 4-bit weights); the 9B cannot
+  (its 4-bit weights alone are about 6 GB), so it would need Colab.
+
+**Decision: Qwen3.5-4B Q4_K_M ships for triage** ([ADR 0005](adr/0005-local-triage-model.md)),
+served with all layers on the GPU where there is one and on 4 CPU threads otherwise.
+
 ### Magnitude notes
 
 Magnitude 0.3.47 differs from the spec (written for CLI 0.2.x):
@@ -160,19 +259,27 @@ Settings for triage:
 | Server | `scripts/start_model_server.sh` (`make model-server`) |
 | `TRIAGE_MODEL` | `openai/complaint-triage` (the `-a` alias) |
 | `TRIAGE_API_BASE` | `http://localhost:8080/v1`; from a compose container `http://host.docker.internal:8080/v1`, which on this Docker Engine in WSL needs `extra_hosts: ["host.docker.internal:host-gateway"]` on the service (P4.17) |
+| Model | Qwen3.5-4B Q4_K_M (see [Model size](#model-size-2026-12-21)) |
+| GPU layers | All (`-ngl 99`) when `nvidia-smi` sees a GPU, else 0 (`TRIAGE_GPU_LAYERS`) |
 | Threads / context / slots | 4 / 2048 / 1 |
 | JSON schema | On (`response_format` json_schema from `TriageResult`), Pydantic check and one retry as well |
 
 Re-measure in P6.16 with the fine-tuned GGUF; a fine-tune may need a shorter system prompt,
-which would cut latency further.
+which would cut latency further. On a CPU-only machine the 4B's p95 is at or over the 20 s
+budget, so a shorter prompt matters more there.
 
 ## Reproduce
 
 ```bash
-make model-server                                   # llama-server on :8080
-uv run python scripts/bench_serving.py --engine llama.cpp --engine-version b13565 --threads 4 --mlflow
-uv run python scripts/bench_serving.py --engine llama.cpp --engine-version b13565 --threads 4 --grammar --mlflow
+make model-server                                   # llama-server on :8080 (GPU if present)
+uv run python scripts/bench_serving.py --engine llama.cpp --engine-version b13565 --threads 4 \
+  --gpu-layers 99 --grammar --mlflow                  # --gpu-layers 0 for a CPU-only server
 make model-server-stop
+
+# Another model or the CPU on a GPU machine
+TRIAGE_GGUF=models/Qwen3.5-9B-Q3_K_M.gguf TRIAGE_GPU_LAYERS=0 make model-server
+uv run python scripts/bench_serving.py --engine llama.cpp --engine-version b13565 --threads 4 \
+  --gpu-layers 0 --quant Q3_K_M --gguf unsloth/Qwen3.5-9B-GGUF:Qwen3.5-9B-Q3_K_M.gguf --grammar --mlflow
 
 # Magnitude (CLI 0.3.47)
 magnitude serve &                                   # :10100

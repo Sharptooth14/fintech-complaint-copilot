@@ -41,7 +41,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 ## Open questions
 
 - [x] **Q1** Gemini model ids and free-tier limits — P4.2: 2.5 Flash/Flash-Lite are 404 for new users; **`gemini-3.5-flash` with a `gemini-3.5-flash-lite` fallback** (user decision), Flash-Lite for bulk and triage. Quotas are not exposed by the API (AI Studio rate-limit page)
-- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5-2B architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`; stock GGUF `unsloth/Qwen3.5-2B-GGUF`). Unsloth export and 4-bit checkpoint id still open (P6.11)*
+- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth export and the 4B 4-bit checkpoint id still open (P6.11)*
 - [x] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — `http://127.0.0.1:10100/inference/v1`; `response_format` json_schema accepted (CLI 0.3.47, 2026-12-21). Moot: llama.cpp ships
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
@@ -216,6 +216,9 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Triage latency, stock Qwen3.5-2B Q4_K_M (llama.cpp, 4 threads) | median 9.7 s · p95 17.9–19.0 s · gen 9.5 tok/s · prompt 45 tok/s | `scripts/bench_serving.py`, `docs/serving.md` |
 | Triage latency, same GGUF on Magnitude 0.3.47 | median 12.2–14.7 s · p95 21–24 s · gen 6.2 tok/s | `docs/serving.md` |
 | Model server RSS | llama-server 2.0 GB · Magnitude 2.5–2.7 GB | `bench_serving.py` psutil sampler |
+| Triage latency, stock 2B on an RTX 3060 Laptop (6 GB), all layers on the GPU | median 0.41–0.42 s · p95 0.47–0.60 s · gen 144–151 tok/s · 1.45 GB VRAM (Magnitude: same latency, 2.6 GB VRAM) | `docs/serving.md` |
+| Triage latency, stock **Qwen3.5-4B** Q4_K_M (ships, ADR 0005) | GPU: median 0.94 s · p95 1.06 s · 2.9 GB VRAM · CPU (i5-11300H, 4 threads): median 11.9 s · p95 20.3 s · 4.4 GB | `docs/serving.md` |
+| Stock accuracy on the 20 bench complaints (product / urgency / reg. hint) | 2B 65 / 65–70 / 65% · 4B 90 / 85 / 75–85% · 9B Q3_K_M 85 / 80–85 / 90% | `docs/serving.md` |
 | Triage latency, Gemini 3.5 Flash-Lite | about 1–6 s per case (55–60 output tokens) | `metrics` in case state, P4.7/P4.18 |
 | Case latency through the API (5 planted) | 13–39 s, median about 17 s (Flash overloaded, Flash-Lite fallback) | `scripts/run_planted.py`, P4.18 |
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
@@ -237,3 +240,4 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | P4.1 spike (`docs/adk_notes.md`). Plan changes: own `load_memory` tool (ADK's cannot filter by product); ADK session tables in schema `adk`; tool limit excludes `set_model_response`; `SequentialAgent` kept on the 2.17.x pin despite its deprecation |
 | 2026-12-21 | P4.2: Gemini 2.5 unavailable to the new key; models moved to 3.5 Flash (Flash-Lite fallback on 503/504) and 3.5 Flash-Lite for bulk/triage (ADR 0001 §4 revised). The default genai client retries overloaded models for minutes, so calls need an explicit timeout and retry policy |
 | 2026-12-21 | Phase 4 work pushed before the gate closes (user request): 17/18 tasks; P4.6 waits for prompt review. Gate runs: all four planted scenario types end to end on Gemini through the API container; approve/reject memory integration test green |
+| 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |
