@@ -1,0 +1,277 @@
+[
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901001",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-9BF36035B6"
+    ],
+    "amount_usd": "423.02"
+  },
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901002",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-9D3CB1B2DD"
+    ],
+    "amount_usd": "417.00"
+  },
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901003",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-81FD9EC7F4"
+    ],
+    "amount_usd": "149.10"
+  },
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901004",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-B171B18411"
+    ],
+    "amount_usd": "365.67"
+  },
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901005",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-1D54B7B32C"
+    ],
+    "amount_usd": "620.75"
+  },
+  {
+    "scenario": "failed_transfer_not_reversed",
+    "customer_id": "CUST-901006",
+    "product": "money_transfer",
+    "txn_ids": [
+      "TXN-63DE2B0EC4"
+    ],
+    "amount_usd": "799.10"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902001",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-EFA7C048CD",
+      "TXN-8DDF3A024C"
+    ],
+    "duplicate_txn_id": "TXN-8DDF3A024C",
+    "amount_usd": "326.07",
+    "dispute_id": "DSP-900001"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902002",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-7B715582D6",
+      "TXN-19A8CF3C55"
+    ],
+    "duplicate_txn_id": "TXN-19A8CF3C55",
+    "amount_usd": "222.08",
+    "dispute_id": "DSP-900002"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902003",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-CACBF749E1",
+      "TXN-6903710360"
+    ],
+    "duplicate_txn_id": "TXN-6903710360",
+    "amount_usd": "61.43"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902004",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-7BEF1F576D",
+      "TXN-1A269910EC"
+    ],
+    "duplicate_txn_id": "TXN-1A269910EC",
+    "amount_usd": "114.95",
+    "dispute_id": "DSP-900003"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902005",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-1089E2FCE9",
+      "TXN-AEC15CB668"
+    ],
+    "duplicate_txn_id": "TXN-AEC15CB668",
+    "amount_usd": "99.17",
+    "dispute_id": "DSP-900004"
+  },
+  {
+    "scenario": "duplicate_card_charge",
+    "customer_id": "CUST-902006",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-3517EE27DC",
+      "TXN-D34F67E15B"
+    ],
+    "duplicate_txn_id": "TXN-D34F67E15B",
+    "amount_usd": "583.23",
+    "dispute_id": "DSP-900006"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903001",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-A4591EF9D5",
+      "TXN-429098B354",
+      "TXN-E0C8126CD3"
+    ],
+    "fee_txn_id": "TXN-429098B354",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-01"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903002",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-EE40BCF84B",
+      "TXN-8C7836B1CA",
+      "TXN-2AAFB06B49"
+    ],
+    "fee_txn_id": "TXN-8C7836B1CA",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-11"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903003",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-54B0BF5ED1",
+      "TXN-F2E8391850",
+      "TXN-911FB2D1CF"
+    ],
+    "fee_txn_id": "TXN-F2E8391850",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-07"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903004",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-7EB1CE5259",
+      "TXN-1CE9480BD8",
+      "TXN-BB20C1C557"
+    ],
+    "fee_txn_id": "TXN-1CE9480BD8",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-10"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903005",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-2190C42BDD",
+      "TXN-BFC83DE55C",
+      "TXN-5DFFB79EDB"
+    ],
+    "fee_txn_id": "TXN-BFC83DE55C",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-04"
+  },
+  {
+    "scenario": "late_fee_dispute",
+    "customer_id": "CUST-903006",
+    "product": "credit_card",
+    "txn_ids": [
+      "TXN-681A378775",
+      "TXN-0651B140F4",
+      "TXN-A4892AFA73"
+    ],
+    "fee_txn_id": "TXN-0651B140F4",
+    "amount_usd": "32.00",
+    "due_date": "2026-12-01"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904001",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-CB2C0F4B1D",
+      "TXN-696389049C",
+      "TXN-079B02BE1B",
+      "TXN-A5D27C779A"
+    ],
+    "amount_usd": "164.40"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904002",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-CC7560C844",
+      "TXN-6AACDA81C3",
+      "TXN-08E4543B42",
+      "TXN-A71BCDF4C1"
+    ],
+    "amount_usd": "471.81"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904003",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-E4D412E4E6",
+      "TXN-830B8C9E65",
+      "TXN-21430657E4",
+      "TXN-BF7A801163"
+    ],
+    "amount_usd": "279.45"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904004",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-BD65A6EBAC",
+      "TXN-5B9D20A52B",
+      "TXN-F9D49A5EAA",
+      "TXN-980C141829"
+    ],
+    "amount_usd": "510.99"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904005",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-E4088B3C56",
+      "TXN-824004F5D5",
+      "TXN-20777EAF54",
+      "TXN-BEAEF868D3"
+    ],
+    "amount_usd": "177.35"
+  },
+  {
+    "scenario": "loan_autopay_returned",
+    "customer_id": "CUST-904006",
+    "product": "consumer_loan",
+    "txn_ids": [
+      "TXN-7AB8280789",
+      "TXN-18EFA1C108",
+      "TXN-B7271B7A87",
+      "TXN-555E953406"
+    ],
+    "amount_usd": "472.24"
+  }
+]

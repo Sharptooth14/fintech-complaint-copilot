@@ -81,6 +81,15 @@ A demo `X-Analyst-Id` header with no authentication. It becomes `decided_by`, th
 5. **Draft schema:** `Draft` has explicit `refund_amount_usd` and `citations[]` fields, so the
    refund-cap and citation post-checks are deterministic.
 6. **Python 3.12** pinned (system Python 3.14 is too new for ADK and the ML stack).
+7. **Chunk size:** at most 260 tokens with 40 tokens of overlap, instead of 300–500 with 50. A
+   300–500 token chunk of legal text is roughly 1,300–2,100 characters, which breaks the
+   1,200-character cap on `search_policies` output text. Smaller chunks never need truncating
+   and retrieve more precisely. Chunk ids are pinned by `corpus/chunk_manifest.jsonl`, which CI checks.
+8. **Fixed data date:** synthetic data is generated relative to `DATA_AS_OF`
+   (2026-12-15), and the named queries treat that date as "now". Every seed is identical, and
+   `recent_transactions` keeps working as real time moves on.
+9. **Planted scenarios** have their own random stream and id range, so their ground truth
+   (`eval/scenarios.json`) is the same for the full seed and the CI fixture seed.
 
 ## Consequences
 

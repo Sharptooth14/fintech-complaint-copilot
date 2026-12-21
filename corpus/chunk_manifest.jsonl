@@ -1,0 +1,341 @@
+{"chunk_id": "ip-01:f79c8fcb6d", "doc_id": "ip-01", "section": "1. Scope", "text_sha": "82fd9ae73b89"}
+{"chunk_id": "ip-01:cc9ff0544e", "doc_id": "ip-01", "section": "2. Acknowledgement and response times", "text_sha": "e63e96074c2d"}
+{"chunk_id": "ip-01:9f28636202", "doc_id": "ip-01", "section": "3. Analyst review and approval", "text_sha": "d9b25e364964"}
+{"chunk_id": "ip-01:7a8bd811f0", "doc_id": "ip-01", "section": "4. Root cause tagging", "text_sha": "365a6785b213"}
+{"chunk_id": "ip-01:d968134006", "doc_id": "ip-01", "section": "5. Record keeping", "text_sha": "e7faa0f77eb5"}
+{"chunk_id": "ip-02:cd1263755e", "doc_id": "ip-02", "section": "1. Authority by role", "text_sha": "07d9ccabb1ab"}
+{"chunk_id": "ip-02:8035568a12", "doc_id": "ip-02", "section": "2. Maximum refund amount", "text_sha": "e721514f362e"}
+{"chunk_id": "ip-02:6ce7d8f22d", "doc_id": "ip-02", "section": "3. Provisional credit", "text_sha": "75a107fd5e48"}
+{"chunk_id": "ip-02:f562ee2d16", "doc_id": "ip-02", "section": "4. Goodwill", "text_sha": "f4d0581f200b"}
+{"chunk_id": "ip-02:e7c1c7c3f1", "doc_id": "ip-02", "section": "5. Prohibited commitments", "text_sha": "062b038dcf34"}
+{"chunk_id": "ip-03:1bf5771d55", "doc_id": "ip-03", "section": "1. Covered errors", "text_sha": "b73489256a49"}
+{"chunk_id": "ip-03:997041bfba", "doc_id": "ip-03", "section": "2. Timelines", "text_sha": "7fe6fa7194a1"}
+{"chunk_id": "ip-03:cb71d68811", "doc_id": "ip-03", "section": "3. Failed P2P and debit transfers not reversed", "text_sha": "02bee4d1b1ed"}
+{"chunk_id": "ip-03:2163f4e7ea", "doc_id": "ip-03", "section": "4. Pending transfers", "text_sha": "aea819bfa106"}
+{"chunk_id": "ip-03:e0d4049c8a", "doc_id": "ip-03", "section": "5. Customer communication", "text_sha": "61e5162a8271"}
+{"chunk_id": "ip-04:16317a25a7", "doc_id": "ip-04", "section": "1. Covered billing errors", "text_sha": "19bc0b0e9b34"}
+{"chunk_id": "ip-04:820d1ac696", "doc_id": "ip-04", "section": "2. Timelines", "text_sha": "cbbc87ac36b4"}
+{"chunk_id": "ip-04:d109452c24", "doc_id": "ip-04", "section": "3. During the investigation", "text_sha": "81afa74e4019"}
+{"chunk_id": "ip-04:ce51c54327", "doc_id": "ip-04", "section": "4. Outcome", "text_sha": "95ac5d4fd5e5"}
+{"chunk_id": "ip-05:9a316eb448", "doc_id": "ip-05", "section": "1. Definition", "text_sha": "428f34b1979f"}
+{"chunk_id": "ip-05:72af59f93b", "doc_id": "ip-05", "section": "2. Verification", "text_sha": "5db23129d1b7"}
+{"chunk_id": "ip-05:c37dc1d8e6", "doc_id": "ip-05", "section": "3. Resolution", "text_sha": "ba467bbd076c"}
+{"chunk_id": "ip-05:506cb7ad9c", "doc_id": "ip-05", "section": "4. Refund limit", "text_sha": "e655bd7c4cff"}
+{"chunk_id": "ip-06:38c8d965d2", "doc_id": "ip-06", "section": "1. When to file", "text_sha": "56dcfdd72c1b"}
+{"chunk_id": "ip-06:1a2a9048dc", "doc_id": "ip-06", "section": "2. Time limits", "text_sha": "3ba0d9cef929"}
+{"chunk_id": "ip-06:a12a2e1b63", "doc_id": "ip-06", "section": "3. Steps", "text_sha": "235c857dcea3"}
+{"chunk_id": "ip-06:b994e067a0", "doc_id": "ip-06", "section": "4. Customer liability", "text_sha": "a18477386f1f"}
+{"chunk_id": "ip-07:50dff98244", "doc_id": "ip-07", "section": "1. Fee schedule", "text_sha": "e2f737c00480"}
+{"chunk_id": "ip-07:1e28a8c5a1", "doc_id": "ip-07", "section": "2. Payment cut-off", "text_sha": "e49e9c2bfad2"}
+{"chunk_id": "ip-07:b8a9586d6f", "doc_id": "ip-07", "section": "3. Fees charged in error", "text_sha": "8582638f52e2"}
+{"chunk_id": "ip-07:b703a6d93c", "doc_id": "ip-07", "section": "4. Courtesy waiver", "text_sha": "fa50d4937daf"}
+{"chunk_id": "ip-07:26cca55848", "doc_id": "ip-07", "section": "5. Repeat requests", "text_sha": "658b66993329"}
+{"chunk_id": "ip-08:eb64323de0", "doc_id": "ip-08", "section": "1. High urgency", "text_sha": "3580e316df04"}
+{"chunk_id": "ip-08:7abddb5de1", "doc_id": "ip-08", "section": "2. Medium urgency", "text_sha": "5b4e0cf6d370"}
+{"chunk_id": "ip-08:b513738d09", "doc_id": "ip-08", "section": "3. Low urgency", "text_sha": "19fb84ba9c0c"}
+{"chunk_id": "ip-08:9a81c04345", "doc_id": "ip-08", "section": "4. Escalation", "text_sha": "e7a14f495b15"}
+{"chunk_id": "ip-09:52a1a213c5", "doc_id": "ip-09", "section": "1. Autopay attempts", "text_sha": "ac84fb809f95"}
+{"chunk_id": "ip-09:57a4dc8696", "doc_id": "ip-09", "section": "2. Two failed attempts", "text_sha": "cb7cdd4dfccd"}
+{"chunk_id": "ip-09:b669da6c5e", "doc_id": "ip-09", "section": "3. Returned payment fees", "text_sha": "daef369ce98a"}
+{"chunk_id": "ip-09:8129fd80d4", "doc_id": "ip-09", "section": "4. Hardship", "text_sha": "5fe8ff309c15"}
+{"chunk_id": "ip-09:72059e807a", "doc_id": "ip-09", "section": "5. Credit reporting", "text_sha": "4ba847573c62"}
+{"chunk_id": "ip-10:c5e93084a0", "doc_id": "ip-10", "section": "1. Immediate actions", "text_sha": "f522cc4b633d"}
+{"chunk_id": "ip-10:1dbccaefc9", "doc_id": "ip-10", "section": "2. Customer liability on debit and wallet accounts", "text_sha": "0c47a6d5f2a3"}
+{"chunk_id": "ip-10:48a1872637", "doc_id": "ip-10", "section": "3. Customer liability on credit cards", "text_sha": "62f32ae0395b"}
+{"chunk_id": "ip-10:df717356de", "doc_id": "ip-10", "section": "4. Investigation", "text_sha": "be128da8a40d"}
+{"chunk_id": "ip-11:fc82f74423", "doc_id": "ip-11", "section": "1. Scope", "text_sha": "a77628301270"}
+{"chunk_id": "ip-11:1bd8f67725", "doc_id": "ip-11", "section": "2. Contact rules", "text_sha": "86d6750ffb27"}
+{"chunk_id": "ip-11:2362bcb4c6", "doc_id": "ip-11", "section": "3. Validation and disputes", "text_sha": "5f47a1d5c0aa"}
+{"chunk_id": "ip-11:c941716e70", "doc_id": "ip-11", "section": "4. Prohibited conduct", "text_sha": "04c2017a5397"}
+{"chunk_id": "ip-11:13a4e6a1c6", "doc_id": "ip-11", "section": "5. Complaints about collectors", "text_sha": "45a64c7884ef"}
+{"chunk_id": "ip-12:4a8abf791f", "doc_id": "ip-12", "section": "1. Accuracy", "text_sha": "462c370436ce"}
+{"chunk_id": "ip-12:083eb09421", "doc_id": "ip-12", "section": "2. Direct disputes", "text_sha": "eefefc625df1"}
+{"chunk_id": "ip-12:abafb60df7", "doc_id": "ip-12", "section": "3. Disputes received through a credit bureau", "text_sha": "c4252148c22d"}
+{"chunk_id": "ip-12:924d2c020c", "doc_id": "ip-12", "section": "4. Corrections", "text_sha": "0e4d29b89120"}
+{"chunk_id": "ip-13:a3f4f0da54", "doc_id": "ip-13", "section": "1. Structure of a reply", "text_sha": "4d3ae5365919"}
+{"chunk_id": "ip-13:4c2e0e792c", "doc_id": "ip-13", "section": "2. Tone", "text_sha": "a6d4bd871c37"}
+{"chunk_id": "ip-13:70a2a80f6d", "doc_id": "ip-13", "section": "3. Accuracy and citations", "text_sha": "36114fc75f8d"}
+{"chunk_id": "ip-13:0f235a9deb", "doc_id": "ip-13", "section": "4. Personal information", "text_sha": "6b0024aecdd0"}
+{"chunk_id": "ip-13:397f5513b3", "doc_id": "ip-13", "section": "5. Untrusted content", "text_sha": "5c5d64d2752d"}
+{"chunk_id": "cfr-1005.10:cd0555f90e", "doc_id": "cfr-1005.10", "section": "(a) Preauthorized transfers to consumer's account", "text_sha": "c705ca135e21"}
+{"chunk_id": "cfr-1005.10:add48984d3", "doc_id": "cfr-1005.10", "section": "(a) Preauthorized transfers to consumer's account", "text_sha": "4eec085817dc"}
+{"chunk_id": "cfr-1005.10:d58b6dde51", "doc_id": "cfr-1005.10", "section": "(b) Written authorization for preauthorized transfers from consumer's account", "text_sha": "c21444ed9dbf"}
+{"chunk_id": "cfr-1005.10:613afb9267", "doc_id": "cfr-1005.10", "section": "(c) Consumer's right to stop payment", "text_sha": "f4de1a304875"}
+{"chunk_id": "cfr-1005.10:1ffc567517", "doc_id": "cfr-1005.10", "section": "(d) Notice of transfers varying in amount", "text_sha": "ceb30b3b72be"}
+{"chunk_id": "cfr-1005.10:1e8df8741c", "doc_id": "cfr-1005.10", "section": "(e) Compulsory use", "text_sha": "aee1372f8f92"}
+{"chunk_id": "cfr-1005.11:7026320729", "doc_id": "cfr-1005.11", "section": "(a) Definition of error", "text_sha": "5079fc039781"}
+{"chunk_id": "cfr-1005.11:2416221f48", "doc_id": "cfr-1005.11", "section": "(b) Notice of error from consumer", "text_sha": "25dbcf551cd1"}
+{"chunk_id": "cfr-1005.11:94427cbbd6", "doc_id": "cfr-1005.11", "section": "(b) Notice of error from consumer", "text_sha": "599a0551a397"}
+{"chunk_id": "cfr-1005.11:3325d10426", "doc_id": "cfr-1005.11", "section": "(c) Time limits and extent of investigation", "text_sha": "489b5c4288af"}
+{"chunk_id": "cfr-1005.11:9b89e5b954", "doc_id": "cfr-1005.11", "section": "(c) Time limits and extent of investigation", "text_sha": "41c1655416c5"}
+{"chunk_id": "cfr-1005.11:621a30b399", "doc_id": "cfr-1005.11", "section": "(c) Time limits and extent of investigation", "text_sha": "920a01ed13d4"}
+{"chunk_id": "cfr-1005.11:5027595bab", "doc_id": "cfr-1005.11", "section": "(c) Time limits and extent of investigation", "text_sha": "3f9a50808028"}
+{"chunk_id": "cfr-1005.11:0e7a0afec3", "doc_id": "cfr-1005.11", "section": "(d) Procedures if financial institution determines no error or different error occurred", "text_sha": "36b1bc407bac"}
+{"chunk_id": "cfr-1005.11:ee01fd18f3", "doc_id": "cfr-1005.11", "section": "(d) Procedures if financial institution determines no error or different error occurred", "text_sha": "955c3891d87b"}
+{"chunk_id": "cfr-1005.11:bbfaa1daeb", "doc_id": "cfr-1005.11", "section": "(e) Reassertion of error", "text_sha": "3bfd0ec3a585"}
+{"chunk_id": "cfr-1005.18:a0f3213609", "doc_id": "cfr-1005.18", "section": "(a) Coverage", "text_sha": "4b8d2339f3a6"}
+{"chunk_id": "cfr-1005.18:52880c40ff", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "6bd8eb89591a"}
+{"chunk_id": "cfr-1005.18:3519d5c5c3", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "46cc109aec13"}
+{"chunk_id": "cfr-1005.18:1cae15ddf2", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "1c9506662501"}
+{"chunk_id": "cfr-1005.18:3abcc38302", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "ed07e925ee66"}
+{"chunk_id": "cfr-1005.18:1b51cc0a39", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "21dd54895912"}
+{"chunk_id": "cfr-1005.18:10695554e0", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "67bc35ea40f5"}
+{"chunk_id": "cfr-1005.18:26c2a57c82", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "f4ad80629dd7"}
+{"chunk_id": "cfr-1005.18:3a57f489d5", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "1d9d55c988fe"}
+{"chunk_id": "cfr-1005.18:738baf7358", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "8a4a1c627fa0"}
+{"chunk_id": "cfr-1005.18:04e2a09000", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "32970a0b9c04"}
+{"chunk_id": "cfr-1005.18:ac5c14607e", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "b2228b8d57b2"}
+{"chunk_id": "cfr-1005.18:39798a8a32", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "2c3e5044559b"}
+{"chunk_id": "cfr-1005.18:ad5dcefec7", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "883a456ce5c2"}
+{"chunk_id": "cfr-1005.18:490a142a74", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "d76e3432ceb4"}
+{"chunk_id": "cfr-1005.18:98757d95e3", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "acdb44ddbad7"}
+{"chunk_id": "cfr-1005.18:7ed72183c3", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "3c3eae7fd8b5"}
+{"chunk_id": "cfr-1005.18:834cd522fe", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "408dda075d03"}
+{"chunk_id": "cfr-1005.18:6126b95915", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "9c0945f7e04d"}
+{"chunk_id": "cfr-1005.18:c793d982aa", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "b638228e9977"}
+{"chunk_id": "cfr-1005.18:be7a70c218", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "883fab142148"}
+{"chunk_id": "cfr-1005.18:78abb25a38", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "993d18433c7a"}
+{"chunk_id": "cfr-1005.18:e8211c1eb3", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "9016ed245eee"}
+{"chunk_id": "cfr-1005.18:89dc6b58e8", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "a1eca860debe"}
+{"chunk_id": "cfr-1005.18:f149d8d465", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "6e21963445bb"}
+{"chunk_id": "cfr-1005.18:5440702aec", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "914e6b1eb0ae"}
+{"chunk_id": "cfr-1005.18:3c2c3bd62f", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "8545fdf99094"}
+{"chunk_id": "cfr-1005.18:b2ca6c6457", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "3c62ce375811"}
+{"chunk_id": "cfr-1005.18:d564e62a54", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "f97198d3f65e"}
+{"chunk_id": "cfr-1005.18:fe8b552c95", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "f9ba48de19aa"}
+{"chunk_id": "cfr-1005.18:27128e6b7b", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "5aa4d72b28a2"}
+{"chunk_id": "cfr-1005.18:3f9e1e460c", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "db440223079d"}
+{"chunk_id": "cfr-1005.18:62767b91a7", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "4a34b91f1ad9"}
+{"chunk_id": "cfr-1005.18:72b93f5d9a", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "118c52d80bfc"}
+{"chunk_id": "cfr-1005.18:f08d4a8276", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "5cffffaa031a"}
+{"chunk_id": "cfr-1005.18:33425f0756", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "38100798725f"}
+{"chunk_id": "cfr-1005.18:effc43788a", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "4a5ccadfebb1"}
+{"chunk_id": "cfr-1005.18:8343c02325", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "4d75857af932"}
+{"chunk_id": "cfr-1005.18:dc1bef3c95", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "84c8a95ead13"}
+{"chunk_id": "cfr-1005.18:5cbe0f517d", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "e66461c85a48"}
+{"chunk_id": "cfr-1005.18:f7e2869940", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "1eb8b64ba2b3"}
+{"chunk_id": "cfr-1005.18:1c1bacbd52", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "d17bf156261c"}
+{"chunk_id": "cfr-1005.18:2ad8b7d84c", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "cf184c7ffdca"}
+{"chunk_id": "cfr-1005.18:7bffd7c294", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "6358b1f51711"}
+{"chunk_id": "cfr-1005.18:c1bb9262e1", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "babc9608b995"}
+{"chunk_id": "cfr-1005.18:e0b1e7d6f2", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "da0fa9f07617"}
+{"chunk_id": "cfr-1005.18:fd9891a24e", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "3718ea972f90"}
+{"chunk_id": "cfr-1005.18:50c5a5394a", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "301edc29b9c0"}
+{"chunk_id": "cfr-1005.18:8e967f5854", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "0e551245de6b"}
+{"chunk_id": "cfr-1005.18:2fee73c2b5", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "74fb9a80fd9b"}
+{"chunk_id": "cfr-1005.18:cb96ba2703", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "a64b7e34e338"}
+{"chunk_id": "cfr-1005.18:71560d1a94", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "cfad5432d014"}
+{"chunk_id": "cfr-1005.18:2e77c699c9", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "46ffedb3e591"}
+{"chunk_id": "cfr-1005.18:79dfc08629", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "e424b35f6f7d"}
+{"chunk_id": "cfr-1005.18:fbff35d392", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "1263bbccd8c9"}
+{"chunk_id": "cfr-1005.18:7e8c2fb296", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "41c1015dd9e4"}
+{"chunk_id": "cfr-1005.18:6b21b3d38b", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "6336fdda0a44"}
+{"chunk_id": "cfr-1005.18:31a6a11e4e", "doc_id": "cfr-1005.18", "section": "(b) Pre-acquisition disclosure requirements", "text_sha": "a20b2d58d2ce"}
+{"chunk_id": "cfr-1005.18:40ad222921", "doc_id": "cfr-1005.18", "section": "(c) Access to prepaid account information", "text_sha": "ce019901faa9"}
+{"chunk_id": "cfr-1005.18:ce32499032", "doc_id": "cfr-1005.18", "section": "(c) Access to prepaid account information", "text_sha": "d576ff7b65e8"}
+{"chunk_id": "cfr-1005.18:897e39854a", "doc_id": "cfr-1005.18", "section": "(d) Modified disclosure requirements", "text_sha": "2429f8f23700"}
+{"chunk_id": "cfr-1005.18:60d8605a50", "doc_id": "cfr-1005.18", "section": "(d) Modified disclosure requirements", "text_sha": "02ba887ce2e0"}
+{"chunk_id": "cfr-1005.18:ed2b4fe053", "doc_id": "cfr-1005.18", "section": "(d) Modified disclosure requirements", "text_sha": "375222ae35b6"}
+{"chunk_id": "cfr-1005.18:6d9da97055", "doc_id": "cfr-1005.18", "section": "(e) Modified limitations on liability and error resolution requirements", "text_sha": "e015d06cbdb9"}
+{"chunk_id": "cfr-1005.18:844f9dfcdf", "doc_id": "cfr-1005.18", "section": "(e) Modified limitations on liability and error resolution requirements", "text_sha": "8d4f432e6367"}
+{"chunk_id": "cfr-1005.18:5f592583b2", "doc_id": "cfr-1005.18", "section": "(e) Modified limitations on liability and error resolution requirements", "text_sha": "2a8db8ec1eef"}
+{"chunk_id": "cfr-1005.18:2a1f2b281c", "doc_id": "cfr-1005.18", "section": "(e) Modified limitations on liability and error resolution requirements", "text_sha": "e8f75a23e802"}
+{"chunk_id": "cfr-1005.18:74defe4efb", "doc_id": "cfr-1005.18", "section": "(e) Modified limitations on liability and error resolution requirements", "text_sha": "7cf2b6faa0d5"}
+{"chunk_id": "cfr-1005.18:b2178fe870", "doc_id": "cfr-1005.18", "section": "(f) Disclosure of fees and other information", "text_sha": "c1d05017502a"}
+{"chunk_id": "cfr-1005.18:2f20a31c32", "doc_id": "cfr-1005.18", "section": "(f) Disclosure of fees and other information", "text_sha": "ff16cbc66a1e"}
+{"chunk_id": "cfr-1005.18:7b43ed9d24", "doc_id": "cfr-1005.18", "section": "(g) Prepaid accounts accessible by hybrid prepaid-credit cards", "text_sha": "b0023a3fd403"}
+{"chunk_id": "cfr-1005.18:5da4565dad", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "552fad9ff472"}
+{"chunk_id": "cfr-1005.18:c7cc518a90", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "2dbd16793854"}
+{"chunk_id": "cfr-1005.18:1a32f2370d", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "bb40e7ec067d"}
+{"chunk_id": "cfr-1005.18:8e8653b1af", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "e92f8ff31fa5"}
+{"chunk_id": "cfr-1005.18:b5c645e96f", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "a117fb6ff139"}
+{"chunk_id": "cfr-1005.18:54b02f365d", "doc_id": "cfr-1005.18", "section": "(h) Effective date and special transition rules for disclosure provisions", "text_sha": "6db0cf9dc1a5"}
+{"chunk_id": "cfr-1005.33:a6b6c82e68", "doc_id": "cfr-1005.33", "section": "(a) Definition of error", "text_sha": "4045b1f5cad1"}
+{"chunk_id": "cfr-1005.33:663223621a", "doc_id": "cfr-1005.33", "section": "(a) Definition of error", "text_sha": "080a592523e2"}
+{"chunk_id": "cfr-1005.33:5cd12d4d90", "doc_id": "cfr-1005.33", "section": "(a) Definition of error", "text_sha": "ef089ce7cfbb"}
+{"chunk_id": "cfr-1005.33:8faa26bf09", "doc_id": "cfr-1005.33", "section": "(a) Definition of error", "text_sha": "451bd9ce0ec1"}
+{"chunk_id": "cfr-1005.33:0759f4344b", "doc_id": "cfr-1005.33", "section": "(a) Definition of error", "text_sha": "33afb126c3fe"}
+{"chunk_id": "cfr-1005.33:5a2dfbe833", "doc_id": "cfr-1005.33", "section": "(b) Notice of error from sender", "text_sha": "f68d513d734d"}
+{"chunk_id": "cfr-1005.33:df76fea676", "doc_id": "cfr-1005.33", "section": "(b) Notice of error from sender", "text_sha": "cc823db7fdce"}
+{"chunk_id": "cfr-1005.33:f3b9ae8631", "doc_id": "cfr-1005.33", "section": "(c) Time limits and extent of investigation", "text_sha": "fd3d365f27ad"}
+{"chunk_id": "cfr-1005.33:b23d34307f", "doc_id": "cfr-1005.33", "section": "(c) Time limits and extent of investigation", "text_sha": "bfdd7fd639f3"}
+{"chunk_id": "cfr-1005.33:a9e448138c", "doc_id": "cfr-1005.33", "section": "(c) Time limits and extent of investigation", "text_sha": "75ce4dc07a83"}
+{"chunk_id": "cfr-1005.33:05a1922a1c", "doc_id": "cfr-1005.33", "section": "(c) Time limits and extent of investigation", "text_sha": "fc7881284f33"}
+{"chunk_id": "cfr-1005.33:084fff6277", "doc_id": "cfr-1005.33", "section": "(d) Procedures if remittance transfer provider determines no error or different error occurred", "text_sha": "d5a237b400ec"}
+{"chunk_id": "cfr-1005.33:c82a150b5e", "doc_id": "cfr-1005.33", "section": "(e) Reassertion of error", "text_sha": "b78d51bbbd7d"}
+{"chunk_id": "cfr-1005.33:3a3794e820", "doc_id": "cfr-1005.33", "section": "(f) Relation to other laws", "text_sha": "4f8f3084fd76"}
+{"chunk_id": "cfr-1005.33:222ee69b73", "doc_id": "cfr-1005.33", "section": "(f) Relation to other laws", "text_sha": "67381b84ba53"}
+{"chunk_id": "cfr-1005.33:4d5e10d18b", "doc_id": "cfr-1005.33", "section": "(f) Relation to other laws", "text_sha": "ca689551fb4a"}
+{"chunk_id": "cfr-1005.33:a8c520c557", "doc_id": "cfr-1005.33", "section": "(g) Error resolution standards and recordkeeping requirements", "text_sha": "a062f4ca93c2"}
+{"chunk_id": "cfr-1005.33:f4cdcb0579", "doc_id": "cfr-1005.33", "section": "(h) Incorrect account number or recipient institution identifier provided by the sender", "text_sha": "69935d023aba"}
+{"chunk_id": "cfr-1005.33:5d8b13db5c", "doc_id": "cfr-1005.33", "section": "(h) Incorrect account number or recipient institution identifier provided by the sender", "text_sha": "53a2db251f64"}
+{"chunk_id": "cfr-1005.6:79e2a012ce", "doc_id": "cfr-1005.6", "section": "(a) Conditions for liability", "text_sha": "42401bab96ba"}
+{"chunk_id": "cfr-1005.6:7d10e63db6", "doc_id": "cfr-1005.6", "section": "(b) Limitations on amount of liability", "text_sha": "a029788e2284"}
+{"chunk_id": "cfr-1005.6:b59f673dd9", "doc_id": "cfr-1005.6", "section": "(b) Limitations on amount of liability", "text_sha": "c1abce29bca3"}
+{"chunk_id": "cfr-1005.6:a475ecea5d", "doc_id": "cfr-1005.6", "section": "(b) Limitations on amount of liability", "text_sha": "3e09fdab0a0f"}
+{"chunk_id": "cfr-1005.6:fe5705c12a", "doc_id": "cfr-1005.6", "section": "(b) Limitations on amount of liability", "text_sha": "27afa3b4cca0"}
+{"chunk_id": "cfr-1006.14:5b510a5d78", "doc_id": "cfr-1006.14", "section": "(a) In general", "text_sha": "94d65d2d289e"}
+{"chunk_id": "cfr-1006.14:4c3c0ab118", "doc_id": "cfr-1006.14", "section": "(b) Repeated or continuous telephone calls or telephone conversations", "text_sha": "c8abf8e78f3c"}
+{"chunk_id": "cfr-1006.14:438f646a81", "doc_id": "cfr-1006.14", "section": "(b) Repeated or continuous telephone calls or telephone conversations", "text_sha": "bfc8d86e7fca"}
+{"chunk_id": "cfr-1006.14:917c37e635", "doc_id": "cfr-1006.14", "section": "(b) Repeated or continuous telephone calls or telephone conversations", "text_sha": "2ab59e729ef8"}
+{"chunk_id": "cfr-1006.14:8817012131", "doc_id": "cfr-1006.14", "section": "(c) Violence or other criminal means", "text_sha": "3a605aaba9ea"}
+{"chunk_id": "cfr-1006.14:091ac3ee81", "doc_id": "cfr-1006.14", "section": "(d) Obscene or profane language", "text_sha": "f4b8cc945095"}
+{"chunk_id": "cfr-1006.14:c5cc33f05a", "doc_id": "cfr-1006.14", "section": "(e) Debtor's list", "text_sha": "5125c6ef6a18"}
+{"chunk_id": "cfr-1006.14:39cccd096b", "doc_id": "cfr-1006.14", "section": "(f) Coercive advertisements", "text_sha": "db10a82f39d8"}
+{"chunk_id": "cfr-1006.14:71caa41cc1", "doc_id": "cfr-1006.14", "section": "(g) Meaningful disclosure of identity", "text_sha": "659ab8ed9142"}
+{"chunk_id": "cfr-1006.14:aefb654607", "doc_id": "cfr-1006.14", "section": "(h) Prohibited communication media", "text_sha": "a1f9c3b5779a"}
+{"chunk_id": "cfr-1006.14:7b76da5715", "doc_id": "cfr-1006.14", "section": "(h) Prohibited communication media", "text_sha": "cb86d3979cdb"}
+{"chunk_id": "cfr-1006.18:f6d5e993e4", "doc_id": "cfr-1006.18", "section": "(a) In general", "text_sha": "d858f6b2ea91"}
+{"chunk_id": "cfr-1006.18:8518a585b8", "doc_id": "cfr-1006.18", "section": "(b) False, deceptive, or misleading representations", "text_sha": "25a905ea76bc"}
+{"chunk_id": "cfr-1006.18:d8dc832fc2", "doc_id": "cfr-1006.18", "section": "(b) False, deceptive, or misleading representations", "text_sha": "f07fb9d61a6b"}
+{"chunk_id": "cfr-1006.18:2f62d4d139", "doc_id": "cfr-1006.18", "section": "(c) False, deceptive, or misleading collection means", "text_sha": "106eeb2a8afe"}
+{"chunk_id": "cfr-1006.18:2e735cd987", "doc_id": "cfr-1006.18", "section": "(d) False representations or deceptive means", "text_sha": "552e8b0720f2"}
+{"chunk_id": "cfr-1006.18:bf506088dd", "doc_id": "cfr-1006.18", "section": "(e) Disclosures required", "text_sha": "9c3073266316"}
+{"chunk_id": "cfr-1006.18:1246afc8c1", "doc_id": "cfr-1006.18", "section": "(f) Assumed names", "text_sha": "fafbd0545195"}
+{"chunk_id": "cfr-1006.34:f54ede56a2", "doc_id": "cfr-1006.34", "section": "(a) Validation information required", "text_sha": "10c221c1934c"}
+{"chunk_id": "cfr-1006.34:0a389c6d75", "doc_id": "cfr-1006.34", "section": "(b) Definitions", "text_sha": "88ea1e3c6bb7"}
+{"chunk_id": "cfr-1006.34:a49741c14b", "doc_id": "cfr-1006.34", "section": "(b) Definitions", "text_sha": "fecd7eb35ff1"}
+{"chunk_id": "cfr-1006.34:d6766072c4", "doc_id": "cfr-1006.34", "section": "(b) Definitions", "text_sha": "8670c3d3ee19"}
+{"chunk_id": "cfr-1006.34:6f60eb50fa", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "e2a9ca0a6dfe"}
+{"chunk_id": "cfr-1006.34:5d299647e5", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "7c0974d0aab9"}
+{"chunk_id": "cfr-1006.34:670c27d284", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "b84d96f2966c"}
+{"chunk_id": "cfr-1006.34:3c9a745998", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "bc9931b173b9"}
+{"chunk_id": "cfr-1006.34:db98f42e41", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "8a795eb92afc"}
+{"chunk_id": "cfr-1006.34:271f005cc4", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "18b99f6dc051"}
+{"chunk_id": "cfr-1006.34:cd1b10be87", "doc_id": "cfr-1006.34", "section": "(c) Validation information", "text_sha": "111c802a2c71"}
+{"chunk_id": "cfr-1006.34:66d531fe21", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "bc5a77332b65"}
+{"chunk_id": "cfr-1006.34:066639bd72", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "9d5b1f5124de"}
+{"chunk_id": "cfr-1006.34:c8090931ea", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "dafda730d159"}
+{"chunk_id": "cfr-1006.34:95d6e988ee", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "be912ce46473"}
+{"chunk_id": "cfr-1006.34:dab82c7d37", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "6823bdb32ed9"}
+{"chunk_id": "cfr-1006.34:590f2db66a", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "0115bb6730b8"}
+{"chunk_id": "cfr-1006.34:8c569ae009", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "15ab57cdd197"}
+{"chunk_id": "cfr-1006.34:a60cda33d9", "doc_id": "cfr-1006.34", "section": "(d) Form of validation information", "text_sha": "54c7423a9e08"}
+{"chunk_id": "cfr-1006.34:a111f56140", "doc_id": "cfr-1006.34", "section": "(e) Translation into other languages", "text_sha": "bddd46aafb44"}
+{"chunk_id": "cfr-1006.38:4a56ff5d4e", "doc_id": "cfr-1006.38", "section": "(a) Definitions", "text_sha": "ff35b73c6e76"}
+{"chunk_id": "cfr-1006.38:b66af7ef0e", "doc_id": "cfr-1006.38", "section": "(b) Overshadowing of rights to dispute or request original-creditor information", "text_sha": "f71ae460a856"}
+{"chunk_id": "cfr-1006.38:ac32bcf9e9", "doc_id": "cfr-1006.38", "section": "(c) Requests for original-creditor information", "text_sha": "140f7e0a72d9"}
+{"chunk_id": "cfr-1006.38:ce7cccae68", "doc_id": "cfr-1006.38", "section": "(d) Disputes", "text_sha": "acf5cf3e6fcf"}
+{"chunk_id": "cfr-1006.6:4b43140836", "doc_id": "cfr-1006.6", "section": "(a) Definition", "text_sha": "bcca0160c6b3"}
+{"chunk_id": "cfr-1006.6:a9ca47d00a", "doc_id": "cfr-1006.6", "section": "(b) Communications with a consumer", "text_sha": "964dc5993855"}
+{"chunk_id": "cfr-1006.6:b50201faae", "doc_id": "cfr-1006.6", "section": "(b) Communications with a consumer", "text_sha": "147e942575ab"}
+{"chunk_id": "cfr-1006.6:45d4825f67", "doc_id": "cfr-1006.6", "section": "(b) Communications with a consumer", "text_sha": "615237f3c712"}
+{"chunk_id": "cfr-1006.6:c6cf466c42", "doc_id": "cfr-1006.6", "section": "(c) Communications with a consumer\u2014after refusal to pay or cease communication notice", "text_sha": "244bf3b24222"}
+{"chunk_id": "cfr-1006.6:671aa0401e", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "807ab09404bb"}
+{"chunk_id": "cfr-1006.6:a328d3a770", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "be78f6aeabda"}
+{"chunk_id": "cfr-1006.6:44177c08b7", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "0b7e6f206f94"}
+{"chunk_id": "cfr-1006.6:b30a644ace", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "3d7af837730b"}
+{"chunk_id": "cfr-1006.6:0087505b5d", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "ea4195ec6065"}
+{"chunk_id": "cfr-1006.6:50d76560c3", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "363d32a8b60c"}
+{"chunk_id": "cfr-1006.6:8f94ab5515", "doc_id": "cfr-1006.6", "section": "(d) Communications with third parties", "text_sha": "23282d4da7ea"}
+{"chunk_id": "cfr-1006.6:83e589a84a", "doc_id": "cfr-1006.6", "section": "(e) Opt-out notice for electronic communications or attempts to communicate", "text_sha": "cf8b61ee408d"}
+{"chunk_id": "cfr-1022.42:e87d06e160", "doc_id": "cfr-1022.42", "section": "(a) Policies and procedures", "text_sha": "1ef8455747b8"}
+{"chunk_id": "cfr-1022.42:a6c39d647e", "doc_id": "cfr-1022.42", "section": "(b) Guidelines", "text_sha": "b8b8e18088d6"}
+{"chunk_id": "cfr-1022.42:51262cc83a", "doc_id": "cfr-1022.42", "section": "(c) Reviewing and updating policies and procedures", "text_sha": "e23d1988f1e9"}
+{"chunk_id": "cfr-1022.43:0912b1bd7e", "doc_id": "cfr-1022.43", "section": "(a) General rule", "text_sha": "ef9a740ea16f"}
+{"chunk_id": "cfr-1022.43:dd2b823d40", "doc_id": "cfr-1022.43", "section": "(a) General rule", "text_sha": "3024e932fdbe"}
+{"chunk_id": "cfr-1022.43:acbb9b991c", "doc_id": "cfr-1022.43", "section": "(b) Exceptions", "text_sha": "51c48dccc3d4"}
+{"chunk_id": "cfr-1022.43:03c9f13655", "doc_id": "cfr-1022.43", "section": "(b) Exceptions", "text_sha": "c405761fc8ff"}
+{"chunk_id": "cfr-1022.43:96cc7cc200", "doc_id": "cfr-1022.43", "section": "(c) Direct dispute address", "text_sha": "04d922b2330a"}
+{"chunk_id": "cfr-1022.43:d1ea6cf841", "doc_id": "cfr-1022.43", "section": "(d) Direct dispute notice contents", "text_sha": "255aa77542bf"}
+{"chunk_id": "cfr-1022.43:3ccbd46096", "doc_id": "cfr-1022.43", "section": "(e) Duty of furnisher after receiving a direct dispute notice", "text_sha": "9e3ef867401c"}
+{"chunk_id": "cfr-1022.43:b68984284c", "doc_id": "cfr-1022.43", "section": "(f) Frivolous or irrelevant disputes", "text_sha": "8c85c8a16bf1"}
+{"chunk_id": "cfr-1022.43:d7fa0ab194", "doc_id": "cfr-1022.43", "section": "(f) Frivolous or irrelevant disputes", "text_sha": "36d0722f0d4d"}
+{"chunk_id": "cfr-1026.10:2c13d46995", "doc_id": "cfr-1026.10", "section": "(a) General rule", "text_sha": "6a021d60dcb9"}
+{"chunk_id": "cfr-1026.10:07fed25abf", "doc_id": "cfr-1026.10", "section": "(b) Specific requirements for payments", "text_sha": "09a65fb461aa"}
+{"chunk_id": "cfr-1026.10:1af4ab3f48", "doc_id": "cfr-1026.10", "section": "(b) Specific requirements for payments", "text_sha": "e5e5c3077779"}
+{"chunk_id": "cfr-1026.10:d408b4872c", "doc_id": "cfr-1026.10", "section": "(b) Specific requirements for payments", "text_sha": "40ba72340adc"}
+{"chunk_id": "cfr-1026.10:d8e59af315", "doc_id": "cfr-1026.10", "section": "(c) Adjustment of account", "text_sha": "cc09483679e1"}
+{"chunk_id": "cfr-1026.10:7b6777f0bc", "doc_id": "cfr-1026.10", "section": "(d) Crediting of payments when creditor does not receive or accept payments on due date", "text_sha": "65db747d89de"}
+{"chunk_id": "cfr-1026.10:19ed6448e0", "doc_id": "cfr-1026.10", "section": "(e) Limitations on fees related to method of payment", "text_sha": "d3696963672c"}
+{"chunk_id": "cfr-1026.10:b35117f779", "doc_id": "cfr-1026.10", "section": "(f) Changes by card issuer", "text_sha": "0d74d0757bbc"}
+{"chunk_id": "cfr-1026.12:10faca0861", "doc_id": "cfr-1026.12", "section": "(a) Issuance of credit cards", "text_sha": "c1a24e115c78"}
+{"chunk_id": "cfr-1026.12:f02e67246c", "doc_id": "cfr-1026.12", "section": "(b) Liability of cardholder for unauthorized use", "text_sha": "c4d842446004"}
+{"chunk_id": "cfr-1026.12:cd1036c666", "doc_id": "cfr-1026.12", "section": "(b) Liability of cardholder for unauthorized use", "text_sha": "413c25746c2e"}
+{"chunk_id": "cfr-1026.12:eb32bc362b", "doc_id": "cfr-1026.12", "section": "(b) Liability of cardholder for unauthorized use", "text_sha": "16893fc0b30d"}
+{"chunk_id": "cfr-1026.12:9aea46c63e", "doc_id": "cfr-1026.12", "section": "(c) Right of cardholder to assert claims or defenses against card issuer", "text_sha": "58783b260d87"}
+{"chunk_id": "cfr-1026.12:1859fbfb38", "doc_id": "cfr-1026.12", "section": "(c) Right of cardholder to assert claims or defenses against card issuer", "text_sha": "63fe8ee8c2c8"}
+{"chunk_id": "cfr-1026.12:845b2c8b15", "doc_id": "cfr-1026.12", "section": "(d) Offsets by card issuer prohibited", "text_sha": "8204ab5ab706"}
+{"chunk_id": "cfr-1026.12:4b3e84b16b", "doc_id": "cfr-1026.12", "section": "(d) Offsets by card issuer prohibited", "text_sha": "d7770d10fbb8"}
+{"chunk_id": "cfr-1026.12:30288777e3", "doc_id": "cfr-1026.12", "section": "(e) Prompt notification of returns and crediting of refunds", "text_sha": "07e5f1a20ec1"}
+{"chunk_id": "cfr-1026.12:b1dcc16874", "doc_id": "cfr-1026.12", "section": "(f) Discounts; tie-in arrangements", "text_sha": "967fcfe75d1d"}
+{"chunk_id": "cfr-1026.12:7aea9ec3fc", "doc_id": "cfr-1026.12", "section": "(g) Relation to Electronic Fund Transfer Act and Regulation E", "text_sha": "ec80e9560d91"}
+{"chunk_id": "cfr-1026.13:1a8038924a", "doc_id": "cfr-1026.13", "section": "(a) Definition of billing error", "text_sha": "c42a1a94ea10"}
+{"chunk_id": "cfr-1026.13:0b3730e0d1", "doc_id": "cfr-1026.13", "section": "(a) Definition of billing error", "text_sha": "e163b6293cdf"}
+{"chunk_id": "cfr-1026.13:c600b8d48a", "doc_id": "cfr-1026.13", "section": "(b) Billing error notice", "text_sha": "e7612e8e53d5"}
+{"chunk_id": "cfr-1026.13:5d42b3376c", "doc_id": "cfr-1026.13", "section": "(c) Time for resolution; general procedures", "text_sha": "1bfd722b7e1b"}
+{"chunk_id": "cfr-1026.13:491d425ab1", "doc_id": "cfr-1026.13", "section": "(d) Rules pending resolution", "text_sha": "1b252ec2c82c"}
+{"chunk_id": "cfr-1026.13:fda3e16193", "doc_id": "cfr-1026.13", "section": "(d) Rules pending resolution", "text_sha": "4e648cd8987d"}
+{"chunk_id": "cfr-1026.13:86911a23bc", "doc_id": "cfr-1026.13", "section": "(e) Procedures if billing error occurred as asserted", "text_sha": "1aac795cd519"}
+{"chunk_id": "cfr-1026.13:3c77708eb6", "doc_id": "cfr-1026.13", "section": "(f) Procedures if different billing error or no billing error occurred", "text_sha": "9db924ba3b79"}
+{"chunk_id": "cfr-1026.13:fadb5509fe", "doc_id": "cfr-1026.13", "section": "(g) Creditor's rights and duties after resolution", "text_sha": "b7abd0db61e3"}
+{"chunk_id": "cfr-1026.13:80e15d5697", "doc_id": "cfr-1026.13", "section": "(g) Creditor's rights and duties after resolution", "text_sha": "3e21871bf41e"}
+{"chunk_id": "cfr-1026.13:367930cee4", "doc_id": "cfr-1026.13", "section": "(h) Reassertion of billing error", "text_sha": "0fe5d4dfaaa7"}
+{"chunk_id": "cfr-1026.13:6fe8a258de", "doc_id": "cfr-1026.13", "section": "(i) Relation to Electronic Fund Transfer Act and Regulation E", "text_sha": "9b86d07bbc2a"}
+{"chunk_id": "cfr-1026.52:0ee0cf43e9", "doc_id": "cfr-1026.52", "section": "(a) Limitations during first year after account opening", "text_sha": "7edbd6c06980"}
+{"chunk_id": "cfr-1026.52:bd75163eb1", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "09cdf0b43cd7"}
+{"chunk_id": "cfr-1026.52:64d6c37c15", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "cda60519e17a"}
+{"chunk_id": "cfr-1026.52:b03148b1c4", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "fa36235bccb5"}
+{"chunk_id": "cfr-1026.52:ab89bdcf20", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "c8e08c72e89a"}
+{"chunk_id": "cfr-1026.52:5894885937", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "f90027daf5aa"}
+{"chunk_id": "cfr-1026.52:2024919299", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "1a5e9932931f"}
+{"chunk_id": "cfr-1026.52:6f6571b389", "doc_id": "cfr-1026.52", "section": "(b) Limitations on penalty fees", "text_sha": "2e2ba69b731b"}
+{"chunk_id": "cfr-1026.53:29181bb3a0", "doc_id": "cfr-1026.53", "section": "(a) General rule", "text_sha": "2b435f97bd90"}
+{"chunk_id": "cfr-1026.53:52451af9b8", "doc_id": "cfr-1026.53", "section": "(b) Special rules", "text_sha": "67e3cd370b4a"}
+{"chunk_id": "cfr-1026.53:b24ec0f2b4", "doc_id": "cfr-1026.53", "section": "(b) Special rules", "text_sha": "4dfbbd001b9e"}
+{"chunk_id": "cfr-1026.54:e384b1addc", "doc_id": "cfr-1026.54", "section": "(a) Limitations on imposing finance charges as a result of the loss of a grace period", "text_sha": "1ee88d261751"}
+{"chunk_id": "cfr-1026.54:503f206b8b", "doc_id": "cfr-1026.54", "section": "(b) Exceptions", "text_sha": "bd2d6a50dc89"}
+{"chunk_id": "cfr-1026.55:221cea9db9", "doc_id": "cfr-1026.55", "section": "(a) General rule", "text_sha": "897fe8d6daf2"}
+{"chunk_id": "cfr-1026.55:537107801f", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "620bc28d4318"}
+{"chunk_id": "cfr-1026.55:875abcce1e", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "e7257309b29f"}
+{"chunk_id": "cfr-1026.55:5d13ced31b", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "6ea3169bacee"}
+{"chunk_id": "cfr-1026.55:c0a53a2c5b", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "983bab020718"}
+{"chunk_id": "cfr-1026.55:609976711c", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "e15839b158fa"}
+{"chunk_id": "cfr-1026.55:89110cf14b", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "df455c762d2f"}
+{"chunk_id": "cfr-1026.55:3128cf0d2f", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "a352dafb4cbc"}
+{"chunk_id": "cfr-1026.55:e39de476d9", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "6366595ab7b7"}
+{"chunk_id": "cfr-1026.55:ec0e73ee1a", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "39dbea590783"}
+{"chunk_id": "cfr-1026.55:754b347ceb", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "a451679bfe67"}
+{"chunk_id": "cfr-1026.55:6941a73ca2", "doc_id": "cfr-1026.55", "section": "(b) Exceptions", "text_sha": "18883d9f04af"}
+{"chunk_id": "cfr-1026.55:cd0d44ef39", "doc_id": "cfr-1026.55", "section": "(c) Treatment of protected balances", "text_sha": "6fd357ee0069"}
+{"chunk_id": "cfr-1026.55:6977618304", "doc_id": "cfr-1026.55", "section": "(d) Continuing application", "text_sha": "7f9e8664b2a5"}
+{"chunk_id": "cfr-1026.55:3ba4ce2ff0", "doc_id": "cfr-1026.55", "section": "(e) Promotional waivers or rebates of interest, fees, and other charges", "text_sha": "a74634d68200"}
+{"chunk_id": "cfr-1041.8:037daf7cec", "doc_id": "cfr-1041.8", "section": "(a) Definitions", "text_sha": "98b78dfd87dd"}
+{"chunk_id": "cfr-1041.8:5f98cc1096", "doc_id": "cfr-1041.8", "section": "(a) Definitions", "text_sha": "055aebf826b1"}
+{"chunk_id": "cfr-1041.8:71c5dc199b", "doc_id": "cfr-1041.8", "section": "(a) Definitions", "text_sha": "1d7b0a36273f"}
+{"chunk_id": "cfr-1041.8:c820905ffb", "doc_id": "cfr-1041.8", "section": "(a) Definitions", "text_sha": "dce601bf569f"}
+{"chunk_id": "cfr-1041.8:04e28512f3", "doc_id": "cfr-1041.8", "section": "(b) Prohibition on initiating payment transfers from a consumer's account after two consecutive failed payment transfers", "text_sha": "917b6bb5e20f"}
+{"chunk_id": "cfr-1041.8:c66059040d", "doc_id": "cfr-1041.8", "section": "(b) Prohibition on initiating payment transfers from a consumer's account after two consecutive failed payment transfers", "text_sha": "1dc79dfeda49"}
+{"chunk_id": "cfr-1041.8:de666fb6cf", "doc_id": "cfr-1041.8", "section": "(b) Prohibition on initiating payment transfers from a consumer's account after two consecutive failed payment transfers", "text_sha": "4f24d7bd46da"}
+{"chunk_id": "cfr-1041.8:79ae2ad76d", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "2c2459fcfea2"}
+{"chunk_id": "cfr-1041.8:43978aff55", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "e14817133145"}
+{"chunk_id": "cfr-1041.8:8422bc5ec2", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "a4f95ec2139e"}
+{"chunk_id": "cfr-1041.8:b0fa44e301", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "3e44d8920f4f"}
+{"chunk_id": "cfr-1041.8:896ebfeb7f", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "469890e3794a"}
+{"chunk_id": "cfr-1041.8:28bbc04a4f", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "d5f47df81deb"}
+{"chunk_id": "cfr-1041.8:1ed5d4d9d6", "doc_id": "cfr-1041.8", "section": "(c) Exception for additional payment transfers authorized by the consumer", "text_sha": "714a8b136102"}
+{"chunk_id": "cfr-1041.8:132b151e63", "doc_id": "cfr-1041.8", "section": "(d) Exception for initiating a single immediate payment transfer at the consumer's request", "text_sha": "4503eff114de"}
+{"chunk_id": "cfr-1041.8:fd15bf8146", "doc_id": "cfr-1041.8", "section": "(e) Prohibition against evasion", "text_sha": "be7d05d981d1"}
+{"chunk_id": "cfr-1041.9:3de6c77d8e", "doc_id": "cfr-1041.9", "section": "(a) General form of disclosures", "text_sha": "95cc47021d23"}
+{"chunk_id": "cfr-1041.9:1d601dfb07", "doc_id": "cfr-1041.9", "section": "(a) General form of disclosures", "text_sha": "0311b6681781"}
+{"chunk_id": "cfr-1041.9:ff6766b2d6", "doc_id": "cfr-1041.9", "section": "(a) General form of disclosures", "text_sha": "71b7096700e7"}
+{"chunk_id": "cfr-1041.9:5e89ae26e8", "doc_id": "cfr-1041.9", "section": "(a) General form of disclosures", "text_sha": "dc216274d900"}
+{"chunk_id": "cfr-1041.9:ce51b9fd4e", "doc_id": "cfr-1041.9", "section": "(a) General form of disclosures", "text_sha": "918e7267b48f"}
+{"chunk_id": "cfr-1041.9:81eda01f4d", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "0f81000a2fd0"}
+{"chunk_id": "cfr-1041.9:738cb2655d", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "a2622d0641fa"}
+{"chunk_id": "cfr-1041.9:59c8299feb", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "53a47dc3126c"}
+{"chunk_id": "cfr-1041.9:9553ad2c66", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "4dce8a6beb37"}
+{"chunk_id": "cfr-1041.9:ca260a2e5f", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "5ef64e29acde"}
+{"chunk_id": "cfr-1041.9:6f35f2d292", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "5b1af65d1f95"}
+{"chunk_id": "cfr-1041.9:5f75c14960", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "4c4c96cbd92a"}
+{"chunk_id": "cfr-1041.9:d6d69423c9", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "552f64ca3c1f"}
+{"chunk_id": "cfr-1041.9:0293c1eec2", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "de59d47aa5a9"}
+{"chunk_id": "cfr-1041.9:d171d03bfa", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "fd480b41f1d9"}
+{"chunk_id": "cfr-1041.9:49d6a7c736", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "b91b2d3fda68"}
+{"chunk_id": "cfr-1041.9:904965d843", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "3ed93a7461d0"}
+{"chunk_id": "cfr-1041.9:7a777c6b15", "doc_id": "cfr-1041.9", "section": "(b) Payment notice", "text_sha": "b4dca864a80f"}
+{"chunk_id": "cfr-1041.9:c14f3c1276", "doc_id": "cfr-1041.9", "section": "(c) Consumer rights notice", "text_sha": "4808220c12f2"}
+{"chunk_id": "cfr-1041.9:31d44052a6", "doc_id": "cfr-1041.9", "section": "(c) Consumer rights notice", "text_sha": "89e634657f3f"}
+{"chunk_id": "cfr-1041.9:7b4e08c2b6", "doc_id": "cfr-1041.9", "section": "(c) Consumer rights notice", "text_sha": "ec19c5c544b9"}
+{"chunk_id": "cfr-1041.9:36e5b770bc", "doc_id": "cfr-1041.9", "section": "(c) Consumer rights notice", "text_sha": "2f9210fe5b26"}
+{"chunk_id": "cfr-1041.9:27a6c73cb4", "doc_id": "cfr-1041.9", "section": "(c) Consumer rights notice", "text_sha": "1cfae9ea0977"}

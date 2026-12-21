@@ -4,6 +4,7 @@ Every model name and endpoint is configurable so that the triage model can be sw
 between Gemini, llama.cpp and Magnitude without code changes.
 """
 
+from datetime import UTC, datetime
 from functools import lru_cache
 
 from pydantic import Field, SecretStr
@@ -32,6 +33,10 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     mcp_url: str = "http://localhost:8765/mcp"
     mlflow_tracking_uri: str = "http://localhost:5000"
+
+    # Synthetic data is generated relative to a fixed date so every seed run is identical;
+    # named queries treat this as "now".
+    data_as_of: datetime = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
 
     # Embeddings
     embedding_model: str = "BAAI/bge-small-en-v1.5"

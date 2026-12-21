@@ -1,0 +1,47 @@
+name: copilot
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot  # pragma: allowlist secret
+      POSTGRES_DB: copilot
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "max_connections=50"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot -d copilot"]
+      interval: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    ports: ["6333:6333"]
+    volumes:
+      - qdrant:/qdrant/storage
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+  mlflow:
+    build: ./infra/mlflow
+    environment:
+      MLFLOW_BACKEND_STORE_URI: postgresql://copilot:copilot@postgres:5432/mlflow  # pragma: allowlist secret
+    ports: ["5000:5000"]
+    volumes:
+      - ./mlartifacts:/mlartifacts
+    depends_on:
+      postgres: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
+volumes:
+  pgdata:
+  qdrant:

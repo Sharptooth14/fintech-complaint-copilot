@@ -5,8 +5,17 @@ description = "Complaint triage and resolution copilot: Google ADK agents, MCP t
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
+    "faker>=40.83.0",
+    "fastembed>=0.10.0",
+    "httpx>=0.29.0",
+    "lxml>=6.2.1",
+    "psycopg[binary]>=3.3.10",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "qdrant-client>=1.20.1",
+    "sqlalchemy>=2.1.10",
+    "tokenizers>=0.23.3",
 ]
 
 [dependency-groups]
@@ -23,7 +32,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/copilot", "src/mcp_server", "src/memory", "src/api", "src/common"]
+packages = ["src/copilot", "src/mcp_server", "src/memory", "src/api", "src/common", "src/datagen"]
 
 [tool.ruff]
 line-length = 100
@@ -33,10 +42,11 @@ extend-exclude = ["spec", "notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
-ignore = ["S101"]  # assert is fine in tests
+ignore = ["S101", "S311"]  # asserts in tests; random is for synthetic data, not crypto
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "B"]
+"migrations/**" = ["E501", "S608"]  # raw DDL; role names and passwords are escaped constants
 
 [tool.mypy]
 python_version = "3.12"
