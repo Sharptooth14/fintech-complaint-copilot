@@ -17,11 +17,14 @@ class Settings(BaseSettings):
 
     # Gemini (Google AI Studio, free tier)
     google_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"  # investigator, drafter
-    gemini_bulk_model: str = "gemini-2.5-flash-lite"  # silver labels, memory summaries, judge
+    gemini_model: str = "gemini-3.5-flash"  # investigator, drafter
+    # Used instead of gemini_model when it is overloaded (503/504); see copilot/models.py.
+    gemini_fallback_model: str | None = "gemini-3.5-flash-lite"
+    gemini_bulk_model: str = "gemini-3.5-flash-lite"  # silver labels, memory summaries, judge
+    gemini_timeout_s: int = Field(default=20, ge=1)  # per model call; see copilot/models.py
 
     # Triage model: "gemini/<model>" or an OpenAI-compatible local server
-    triage_model: str = "gemini/gemini-2.5-flash-lite"
+    triage_model: str = "gemini/gemini-3.5-flash-lite"
     triage_api_base: str | None = None
     mlflow_gateway_url: str | None = None
 

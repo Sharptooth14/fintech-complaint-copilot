@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp model-server model-server-stop bench-serving eval-retrieval setup
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval setup
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -29,6 +29,18 @@ up:               ## Start postgres, qdrant, mlflow
 
 mcp:              ## Run the MCP server locally on :8765 (or: docker compose up -d mcp)
 	uv run python -m mcp_server.server
+
+api:              ## Run the API locally on :8000 (or: docker compose up -d api)
+	uv run uvicorn api.main:app --port 8000
+
+adk-web:          ## ADK dev UI on :8001 with pgvector memory
+	uv run adk web src --port 8001 --memory_service_uri pgvector://
+
+expire-memory:    ## Delete expired memory rows
+	uv run python scripts/expire_memory.py
+
+run-planted:      ## One planted case per scenario through the API (uses Gemini quota)
+	uv run python scripts/run_planted.py
 
 model-server:     ## Start llama-server for triage on :8080 (scripts/start_model_server.sh)
 	scripts/start_model_server.sh

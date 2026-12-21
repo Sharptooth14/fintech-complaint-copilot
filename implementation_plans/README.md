@@ -51,8 +51,9 @@ P0 ─► P1 ─► P2 ─► P4 ─► P5 ─► P7 ─► P8
   UPI cases; returned loan autopay replaces EMI bounces.
 - **Product list:** used everywhere: `credit_card`, `checking_savings`, `money_transfer`,
   `consumer_loan`, `debt_collection`, `credit_reporting`. Mortgage complaints are dropped.
-- **Models (Gemini free tier):** `gemini-2.5-flash` for the investigator and drafter;
-  `gemini-2.5-flash-lite` for bulk work (silver labels, memory summaries, judge, temporary triage).
+- **Models (Gemini free tier):** `gemini-3.5-flash` for the investigator and drafter, with a
+  `gemini-3.5-flash-lite` fallback on 503/504; `gemini-3.5-flash-lite` for bulk work (silver
+  labels, memory summaries, judge, temporary triage). Revised from 2.5 in P4.2 (ADR 0001 §4).
 - **Content authoring:** Claude drafts the internal policies, retrieval queries and the agent and
   safety eval cases, and the user reviews them.
 - **Data versioning:** a private Hugging Face dataset repo with pinned revisions (no DVC). Google

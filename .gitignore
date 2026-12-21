@@ -41,3 +41,6 @@ eval/reports/
 
 # Private planning docs (kept local)
 spec/
+
+# ADK dev server local state (adk web / api_server)
+**/.adk/

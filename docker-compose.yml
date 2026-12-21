@@ -60,6 +60,31 @@ services:
       resources:
         limits: { memory: 768m }
 
+  api:
+    build:
+      context: .
+      dockerfile: infra/api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://copilot:copilot@postgres:5432/copilot  # pragma: allowlist secret
+      AUDIT_DATABASE_URL: postgresql+psycopg://copilot_audit:copilot_audit@postgres:5432/copilot  # pragma: allowlist secret
+      MCP_URL: http://mcp:8765/mcp
+      # A local triage server on the host (make model-server): http://host.docker.internal:8080/v1
+      TRIAGE_API_BASE: ${TRIAGE_API_BASE_DOCKER:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports: ["8000:8000"]
+    volumes:
+      - model_cache:/cache
+    depends_on:
+      postgres: { condition: service_healthy }
+      mcp: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 1g }
+
 volumes:
   pgdata:
   qdrant:

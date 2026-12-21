@@ -55,12 +55,18 @@ needs. Google Drive stays only for training checkpoints during Colab sessions.
 
 | Use | Default (env var) |
 | --- | --- |
-| Investigator, drafter | `GEMINI_MODEL=gemini-2.5-flash` |
-| Silver urgency labels, memory summaries, judge, temporary triage | `GEMINI_BULK_MODEL=gemini-2.5-flash-lite` |
+| Investigator, drafter | `GEMINI_MODEL=gemini-3.5-flash`, falling back to `GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite` on 503/504 |
+| Silver urgency labels, memory summaries, judge, temporary triage | `GEMINI_BULK_MODEL=gemini-3.5-flash-lite` |
 
 Flash-Lite carries the bulk work because its free-tier daily quota is much larger.
-Silver labelling batches about 20 complaints per request. Re-check the model ids
-against the AI Studio model list when the key is added.
+Silver labelling batches about 20 complaints per request.
+
+**Revised 2026-12-21 (P4.2).** The original choice was Gemini 2.5 Flash / Flash-Lite. With the
+project key both return 404 ("no longer available to new users"). Of the newer models,
+`gemini-3.5-flash`, `3.6-flash` and `3.8-flash` returned 503 "high demand" on the day, while
+`gemini-3.5-flash-lite` and `3.1-flash-lite` answered in 1–3 s and accepted the `Findings` and
+`Draft` function declarations unchanged. Hence Flash with an automatic Flash-Lite fallback.
+The API does not report free-tier quotas; they are read from the AI Studio rate-limit page.
 
 ### 5. Analyst identity
 

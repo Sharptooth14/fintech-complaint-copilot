@@ -12,33 +12,19 @@ import psycopg
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 
+from common.auditing import sanitize_args
 from mcp_server.errors import ErrorCode, ToolError
+
+__all__ = ["ACTOR", "AuditLogger", "build_detail", "sanitize_args"]
 
 ACTOR = "mcp:copilot-tools"
 ACTION = "tool_call"
-MAX_ARG_CHARS = 500
-
 INSERT_AUDIT = (
     "INSERT INTO audit_log (case_id, actor, action, detail)"
     " VALUES (%(case_id)s, %(actor)s, %(action)s, %(detail)s)"
 )
 
 log = logging.getLogger(__name__)
-
-
-def sanitize_args(args: dict[str, Any]) -> dict[str, Any]:
-    """Arguments as received (maybe invalid or hostile), minus case_id, sized for a log row."""
-    return {k: _clip(v) for k, v in list(args.items())[:20] if k != "case_id"}
-
-
-def _clip(value: Any) -> Any:
-    if isinstance(value, str):
-        # Postgres JSONB rejects NUL; long strings are cut so a hostile call cannot bloat the log.
-        value = value.replace("\x00", "")
-        return value if len(value) <= MAX_ARG_CHARS else value[:MAX_ARG_CHARS] + "…"
-    if value is None or isinstance(value, bool | int | float):
-        return value
-    return _clip(repr(value))
 
 
 def build_detail(
