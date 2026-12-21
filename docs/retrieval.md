@@ -8,7 +8,7 @@ keeping). 25 are written as customer complaint text and 35 as analyst questions.
 1–3 relevant chunks by the ids pinned in `corpus/chunk_manifest.jsonl`.
 
 Labels were chosen by reading chunk text, never from retriever output, so the set is not
-biased toward the retriever. It is a draft awaiting user review (P2.13).
+biased toward the retriever. Reviewed and approved by the user on 2026-12-21.
 
 Metrics: **Recall@5** (share of a query's relevant chunks in the top 5, averaged) and
 **MRR@10** (reciprocal rank of the first relevant chunk in the top 10, averaged).

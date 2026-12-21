@@ -14,7 +14,7 @@ stable chunk ids, and an MLflow server to log to.
 | Service | Image | Port | Limit | Notes |
 | --- | --- | --- | --- | --- |
 | `postgres` | `pgvector/pgvector:pg16` | 5432 | 768 MB | `shared_buffers=128MB`; `infra/postgres/01-init.sql` creates the `mlflow` DB and the `vector` extension |
-| `qdrant` | `qdrant/qdrant:v1.15.4` | 6333 | 768 MB | Named volume |
+| `qdrant` | `qdrant/qdrant:v1.20.4` (bumped from v1.15.4 on 2026-12-21 to match qdrant-client 1.20) | 6333 | 768 MB | Named volume |
 | `mlflow` | `infra/mlflow/Dockerfile` (`python:3.12-slim` + `mlflow` 3 + `psycopg`) | 5000 | 768 MB | Postgres backend store, artifacts in `./mlartifacts`, `--workers 1`, `MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false`, `--allowed-hosts` set for host and container access |
 
 ### Schema (Alembic)

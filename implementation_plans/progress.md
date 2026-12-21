@@ -31,7 +31,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 - [ ] Add `GOOGLE_API_KEY` to the local `.env` (needed for P4.2 and the P6.4 silver labels)
 - [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
-- [ ] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13)
+- [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5)
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
 - [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
@@ -95,7 +95,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P2.10** Contract tests (`tests/contract/`): real MCP client (`streamablehttp_client` + `ClientS… — 2026-12-21 · `08905d4` · Run in both protocol modes (2026-07-28 and legacy initialize)
 - [x] **P2.11** Negative tests: missing `customer_id`, unknown `query_name`, `top_k=50`, `days=0`, malf… — 2026-12-21 · `08905d4` · 22 negative cases; base-table fingerprint unchanged
 - [x] **P2.12** Audit tests: a call writes exactly one row with the right `case_id` and `row_count` — 2026-12-21 · `08905d4`
-- [x] **P2.13** Draft 60 retrieval eval queries — 2026-12-21 · `08905d4` · 60 queries (25 complaint, 35 analyst); user review requested
+- [x] **P2.13** Draft 60 retrieval eval queries — 2026-12-21 · `08905d4` · 60 queries (25 complaint, 35 analyst); reviewed and approved by the user
 - [x] **P2.14** `scripts/eval_retrieval.py`: Recall@5, MRR@10, per-product breakdown, JSON report, MLfl… — 2026-12-21 · `08905d4`
 - [x] **P2.15** Retrieval experiments: dense vs BM25 vs hybrid; prefetch 20/30/50; with and without the… — 2026-12-21 · `08905d4` · Chosen: hybrid, RRF k=2, prefetch 30, product filter, title prefix: Recall@5 0.867, MRR@10 0.863 (`docs/retrieval.md`)
 - [x] **P2.16** CI: turn `integration` into `contract` (adds MCP contract and negative tests) and add a… — 2026-12-21 · `08905d4` · CI green on first push (run 50772626295)
@@ -223,4 +223,5 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | Phase 1 done (`13dba1d`). Chunk size changed to ≤ 260 tokens to fit the 1,200-char tool cap; fixed `DATA_AS_OF`; planted scenarios get their own random stream; MLflow job runners disabled |
 | 2026-12-21 | Phase plans expanded with design, task ids and acceptance criteria; `progress.md` added |
 | 2026-12-21 | `progress.md` switched to tick-box checklists |
+| 2026-12-21 | Qdrant image bumped v1.15.4 → v1.20.4 to match qdrant-client 1.20 (volume recreated, corpus re-ingested; retrieval metrics unchanged). Retrieval eval queries approved. P2P counterparty first names in `merchant` kept by decision |
 | 2026-12-21 | Phase 2 done (`08905d4`, CI green). mcp SDK is 2.x; Qdrant server-side RRF replaced by deterministic client-side fusion (k=2); `retrieval_rrf_k` setting added |

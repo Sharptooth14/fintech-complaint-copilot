@@ -8,10 +8,10 @@ WSL memory capped at about 11 GB.
 | Service | Measured RSS | Container limit | Spec estimate |
 | --- | --- | --- | --- |
 | Postgres 16 + pgvector (full seed, 53 MB database) | 109 MB | 768 MB | 0.5 GB |
-| Qdrant 1.15 (341 policy chunks) | 51 MB | 768 MB | 0.5 GB |
+| Qdrant 1.20.4 (341 policy chunks + experiment collection; measured 2026-12-21) | 58 MB | 768 MB | 0.5 GB |
 | MLflow 3 server (1 worker, job runners off) | 374 MB | 768 MB | 0.3 GB |
 | MCP server (embedding models loaded, after 60 calls; measured 2026-12-21, Phase 2) | 307 MB | 768 MB | — |
-| **Total** | **~850 MB** | | 1.3 GB |
+| **Total** | **~855 MB** | | 1.3 GB |
 
 Still to add: API, triage model server (Phase 3–4).
 
