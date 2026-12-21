@@ -167,4 +167,3 @@ server accepts both and prefers the header. This is decided in P4.1.
   chunk_id tie-breaks. See `docs/retrieval.md`.
 - **Case id:** ADK `McpToolset(header_provider=...)` exists, so the header route is the
   primary one; the `case_id` argument stays as a fallback.
-
