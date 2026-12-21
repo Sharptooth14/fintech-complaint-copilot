@@ -103,16 +103,16 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 3: Serving spike ([plan](phase-3-serving-spike.md))
 
-- [x] **P3.1** Install Node LTS check; `npm i -g @magnitudedev/cli`; `magnitude setup`; save the hardw… — 2026-12-21 · `TBD` · Magnitude 0.3.47 via `magnitude.dev/install.sh` (the npm package is a stale 0.0.15 coding agent; no `setup` command, report from `magnitude hardware`); `docs/hardware_profile.md`
-- [x] **P3.2** Find the stock GGUF on Hugging Face; download to `models/` (gitignored); note the exact… — 2026-12-21 · `TBD` · `unsloth/Qwen3.5-2B-GGUF` @ `f6d5376` `Qwen3.5-2B-Q4_K_M.gguf`, sha256 recorded in `docs/serving.md`
-- [x] **P3.3** `magnitude model add` the GGUF; find the OpenAI base URL and port (`magnitude docs`) — 2026-12-21 · `TBD` · `models folders add` finds the local GGUF; `127.0.0.1:10100/inference/v1`; thinking needs `reasoning_effort: none` per request
-- [x] **P3.4** Build `llama-server` (CPU, AVX2) or install a release binary; run `-m <gguf> -c 2048 -t… — 2026-12-21 · `TBD` · Prebuilt b13565 CPU release (no compiler; `libgomp` from `apt download`); needs `--reasoning off`, `-t 4`, `--cache-ram 0`
-- [x] **P3.5** Same request through ADK `LiteLlm(model="openai/<name>", api_base=..., api_key="not-nee… — 2026-12-21 · `TBD` · google-adk 2.17.1 + litellm 1.114.2 against both engines
-- [x] **P3.6** Write `eval/serving/bench_complaints.jsonl` (20 complaints) and the draft triage prompt… — 2026-12-21 · `TBD` · 20 written complaints, 121–647 tokens; draft prompt 452 tokens; draft `TriageResult` in `src/copilot/schemas.py`
-- [x] **P3.7** `scripts/bench_serving.py` (engine-agnostic, OpenAI API, psutil RAM sampler, MLflow log… — 2026-12-21 · `TBD` · Streaming TTFT, server `timings`, process-tree RSS sampler, `full_cache_hits` guard
-- [x] **P3.8** Run the matrix; log to MLflow — 2026-12-21 · `TBD` · 8 runs in `serving-bench` (llama.cpp 4/8 threads × schema off/on, Magnitude off/on, one repeat each)
-- [x] **P3.9** Comparison table and decision in `docs/serving.md`; update `.env.example` with the chos… — 2026-12-21 · `TBD` · **llama.cpp chosen** (user decision): 1.5× faster decode and 0.5 GB less RAM than Magnitude, which also passed the spec criteria
-- [x] **P3.10** `scripts/start_model_server.sh` for the chosen engine (used locally and by CI's `ci_sta… — 2026-12-21 · `TBD` · Installs the pinned release if missing, pid file in `.run/`, `--stop`; `make model-server`
+- [x] **P3.1** Install Node LTS check; `npm i -g @magnitudedev/cli`; `magnitude setup`; save the hardw… — 2026-12-21 · `07a01c0` · Magnitude 0.3.47 via `magnitude.dev/install.sh` (the npm package is a stale 0.0.15 coding agent; no `setup` command, report from `magnitude hardware`); `docs/hardware_profile.md`
+- [x] **P3.2** Find the stock GGUF on Hugging Face; download to `models/` (gitignored); note the exact… — 2026-12-21 · `07a01c0` · `unsloth/Qwen3.5-2B-GGUF` @ `f6d5376` `Qwen3.5-2B-Q4_K_M.gguf`, sha256 recorded in `docs/serving.md`
+- [x] **P3.3** `magnitude model add` the GGUF; find the OpenAI base URL and port (`magnitude docs`) — 2026-12-21 · `07a01c0` · `models folders add` finds the local GGUF; `127.0.0.1:10100/inference/v1`; thinking needs `reasoning_effort: none` per request
+- [x] **P3.4** Build `llama-server` (CPU, AVX2) or install a release binary; run `-m <gguf> -c 2048 -t… — 2026-12-21 · `07a01c0` · Prebuilt b13565 CPU release (no compiler; `libgomp` from `apt download`); needs `--reasoning off`, `-t 4`, `--cache-ram 0`
+- [x] **P3.5** Same request through ADK `LiteLlm(model="openai/<name>", api_base=..., api_key="not-nee… — 2026-12-21 · `07a01c0` · google-adk 2.17.1 + litellm 1.114.2 against both engines
+- [x] **P3.6** Write `eval/serving/bench_complaints.jsonl` (20 complaints) and the draft triage prompt… — 2026-12-21 · `07a01c0` · 20 written complaints, 121–647 tokens; draft prompt 452 tokens; draft `TriageResult` in `src/copilot/schemas.py`
+- [x] **P3.7** `scripts/bench_serving.py` (engine-agnostic, OpenAI API, psutil RAM sampler, MLflow log… — 2026-12-21 · `07a01c0` · Streaming TTFT, server `timings`, process-tree RSS sampler, `full_cache_hits` guard
+- [x] **P3.8** Run the matrix; log to MLflow — 2026-12-21 · `07a01c0` · 8 runs in `serving-bench` (llama.cpp 4/8 threads × schema off/on, Magnitude off/on, one repeat each)
+- [x] **P3.9** Comparison table and decision in `docs/serving.md`; update `.env.example` with the chos… — 2026-12-21 · `07a01c0` · **llama.cpp chosen** (user decision): 1.5× faster decode and 0.5 GB less RAM than Magnitude, which also passed the spec criteria
+- [x] **P3.10** `scripts/start_model_server.sh` for the chosen engine (used locally and by CI's `ci_sta… — 2026-12-21 · `07a01c0` · Installs the pinned release if missing, pid file in `.run/`, `--stop`; `make model-server`
 
 ### Phase 4: Agent, memory and API ([plan](phase-4-agent-memory-api.md))
 
