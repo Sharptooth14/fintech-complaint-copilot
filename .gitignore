@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets
+.env
+*.key
+service_account*.json
+
+# Data and models (data lives in a Hugging Face dataset repo; see docs/adr/0001)
+data/raw/
+data/interim/
+data/processed/
+!data/**/.gitkeep
+*.gguf
+*.safetensors
+
+# MLflow / eval
+mlruns/
+mlartifacts/
+eval/.cache/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Private planning docs (kept local)
+spec/

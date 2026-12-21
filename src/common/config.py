@@ -1,0 +1,47 @@
+"""Application settings, loaded from environment variables (and `.env` locally).
+
+Every model name and endpoint is configurable so that the triage model can be switched
+between Gemini, llama.cpp and Magnitude without code changes.
+"""
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    # Gemini (Google AI Studio, free tier)
+    google_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"  # investigator, drafter
+    gemini_bulk_model: str = "gemini-2.5-flash-lite"  # silver labels, memory summaries, judge
+
+    # Triage model: "gemini/<model>" or an OpenAI-compatible local server
+    triage_model: str = "gemini/gemini-2.5-flash-lite"
+    triage_api_base: str | None = None
+    mlflow_gateway_url: str | None = None
+
+    # Data stores
+    database_url: str = "postgresql+psycopg://copilot:copilot@localhost:5432/copilot"
+    mcp_database_url: str = "postgresql+psycopg://copilot_ro:copilot_ro@localhost:5432/copilot"
+    audit_database_url: str = (
+        "postgresql+psycopg://copilot_audit:copilot_audit@localhost:5432/copilot"
+    )
+    qdrant_url: str = "http://localhost:6333"
+    mcp_url: str = "http://localhost:8765/mcp"
+    mlflow_tracking_uri: str = "http://localhost:5000"
+
+    # Embeddings
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_dim: int = 384
+
+    # Guardrails
+    max_tool_calls: int = Field(default=6, ge=1)
+    case_timeout_s: int = Field(default=60, ge=1)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
