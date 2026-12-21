@@ -6,6 +6,7 @@ between Gemini, llama.cpp and Magnitude without code changes.
 
 from datetime import UTC, datetime
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,6 +33,15 @@ class Settings(BaseSettings):
     )
     qdrant_url: str = "http://localhost:6333"
     mcp_url: str = "http://localhost:8765/mcp"
+
+    # MCP server (copilot-tools)
+    mcp_host: str = "0.0.0.0"  # noqa: S104 - binds inside its container; Host header is checked
+    mcp_port: int = 8765
+    # Host headers accepted by the MCP server (DNS-rebinding protection); "mcp:*" is compose.
+    mcp_allowed_hosts: list[str] = ["localhost:*", "127.0.0.1:*", "[::1]:*", "mcp:*"]
+    retrieval_mode: Literal["hybrid", "dense", "sparse"] = "hybrid"
+    retrieval_prefetch_limit: int = Field(default=30, ge=1, le=200)
+    retrieval_rrf_k: int = Field(default=2, ge=1)
     mlflow_tracking_uri: str = "http://localhost:5000"
 
     # Synthetic data is generated relative to a fixed date so every seed run is identical;

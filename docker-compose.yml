@@ -42,6 +42,25 @@ services:
       resources:
         limits: { memory: 768m }
 
+  mcp:
+    build:
+      context: .
+      dockerfile: infra/mcp/Dockerfile
+    environment:
+      MCP_DATABASE_URL: postgresql+psycopg://copilot_ro:copilot_ro@postgres:5432/copilot  # pragma: allowlist secret
+      AUDIT_DATABASE_URL: postgresql+psycopg://copilot_audit:copilot_audit@postgres:5432/copilot  # pragma: allowlist secret
+      QDRANT_URL: http://qdrant:6333
+    ports: ["8765:8765"]
+    volumes:
+      - model_cache:/cache
+    depends_on:
+      postgres: { condition: service_healthy }
+      qdrant: { condition: service_started }
+    deploy:
+      resources:
+        limits: { memory: 768m }
+
 volumes:
   pgdata:
   qdrant:
+  model_cache:

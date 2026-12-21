@@ -29,6 +29,7 @@ data/processed/
 mlruns/
 mlartifacts/
 eval/.cache/
+eval/reports/
 
 # Editors / OS
 .idea/

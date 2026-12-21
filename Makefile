@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int up down migrate seed seed-fixtures fetch-regs ingest setup
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp eval-retrieval setup
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -21,8 +21,14 @@ test:             ## Unit tests with coverage gate
 test-int:         ## Integration tests (needs the stack up, migrated and seeded)
 	uv run pytest tests/integration -q
 
+test-contract:    ## MCP contract and negative tests (needs the stack up, seeded and ingested)
+	uv run pytest tests/contract -q
+
 up:               ## Start postgres, qdrant, mlflow
 	docker compose up -d --build postgres qdrant mlflow
+
+mcp:              ## Run the MCP server locally on :8765 (or: docker compose up -d mcp)
+	uv run python -m mcp_server.server
 
 down:
 	docker compose down
@@ -41,5 +47,8 @@ fetch-regs:       ## Re-download regulation text from eCFR (output is committed)
 
 ingest:           ## Chunk, embed and load the policy corpus into Qdrant
 	uv run python scripts/ingest_policies.py
+
+eval-retrieval:   ## Recall@5 / MRR@10 on eval/retrieval/queries.jsonl, logged to MLflow
+	uv run python scripts/eval_retrieval.py --mlflow --min-recall 0.85 --min-mrr 0.70
 
 setup: install up migrate seed ingest   ## Everything for a fresh clone

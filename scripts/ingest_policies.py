@@ -2,6 +2,8 @@
 
     uv run python scripts/ingest_policies.py            # (re)build the collection
     uv run python scripts/ingest_policies.py --check    # only verify chunk ids are unchanged
+    uv run python scripts/ingest_policies.py --collection policies_notitle --no-title-prefix
+                                                        # variant for retrieval experiments
 
 The chunk manifest (corpus/chunk_manifest.jsonl) is committed. Ingestion fails if the
 corpus or chunker change chunk ids without the manifest being regenerated (--update-manifest),
@@ -73,22 +75,28 @@ def point_id(chunk_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"policies/{chunk_id}"))
 
 
-def ingest(chunks: list[Chunk], client: QdrantClient, dim: int) -> None:
-    texts = [c.embedding_text() for c in chunks]
+def ingest(
+    chunks: list[Chunk],
+    client: QdrantClient,
+    dim: int,
+    collection: str = COLLECTION,
+    title_prefix: bool = True,
+) -> None:
+    texts = [c.embedding_text() if title_prefix else c.text for c in chunks]
     dense = embed_passages(texts)
     sparse = sparse_passages(texts)
 
-    if client.collection_exists(COLLECTION):
-        client.delete_collection(COLLECTION)
+    if client.collection_exists(collection):
+        client.delete_collection(collection)
     client.create_collection(
-        COLLECTION,
+        collection,
         vectors_config={"dense": models.VectorParams(size=dim, distance=models.Distance.COSINE)},
         sparse_vectors_config={"sparse": models.SparseVectorParams(modifier=models.Modifier.IDF)},
         # A few hundred points: one segment is enough and creates far fewer files.
         optimizers_config=models.OptimizersConfigDiff(default_segment_number=1),
     )
     for field in KEYWORD_FIELDS:
-        client.create_payload_index(COLLECTION, field, models.PayloadSchemaType.KEYWORD)
+        client.create_payload_index(collection, field, models.PayloadSchemaType.KEYWORD)
 
     points = [
         models.PointStruct(
@@ -111,13 +119,19 @@ def ingest(chunks: list[Chunk], client: QdrantClient, dim: int) -> None:
         )
         for c, d, s in zip(chunks, dense, sparse, strict=True)
     ]
-    client.upsert(COLLECTION, points=points, wait=True)
+    client.upsert(collection, points=points, wait=True)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="only verify the manifest")
     parser.add_argument("--update-manifest", action="store_true", help="rewrite the manifest")
+    parser.add_argument("--collection", default=COLLECTION, help="target Qdrant collection")
+    parser.add_argument(
+        "--no-title-prefix",
+        action="store_true",
+        help="embed chunk text only, without the 'title | section' prefix (experiment)",
+    )
     args = parser.parse_args()
 
     t0 = time.perf_counter()
@@ -134,9 +148,18 @@ def main() -> None:
         return
 
     settings = get_settings()
-    ingest(chunks, QdrantClient(url=settings.qdrant_url, timeout=120), settings.embedding_dim)
+    ingest(
+        chunks,
+        QdrantClient(url=settings.qdrant_url, timeout=120),
+        settings.embedding_dim,
+        collection=args.collection,
+        title_prefix=not args.no_title_prefix,
+    )
     docs = len({c.doc_id for c in chunks})
-    print(f"ingested {len(chunks)} chunks from {docs} docs in {time.perf_counter() - t0:.1f}s")
+    print(
+        f"ingested {len(chunks)} chunks from {docs} docs into {args.collection!r}"
+        f" in {time.perf_counter() - t0:.1f}s"
+    )
 
 
 if __name__ == "__main__":

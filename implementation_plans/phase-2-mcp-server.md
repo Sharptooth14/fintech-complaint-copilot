@@ -152,3 +152,19 @@ server accepts both and prefers the header. This is decided in P4.1.
 
 - All contract and negative tests pass in pytest and through MCP Inspector.
 - Retrieval baseline recorded (target Recall@5 ≥ 0.85, MRR ≥ 0.70) and enforced in CI.
+
+## Implementation notes (2026-12-21)
+
+- **SDK is `mcp` 2.x.** `FastMCP` is now `mcp.server.mcpserver.MCPServer`, and the client
+  transport is `streamable_http_client` (not `streamablehttp_client`); `mcp.Client` wraps it.
+  google-adk 2.17.1 accepts `mcp>=1.24,<3`, so the pin is compatible with Phase 4.
+- **Validation lives in the server, not the SDK.** `CopilotToolsServer` overrides `list_tools`
+  and `call_tool`, so the advertised schemas are exactly `schemas.py` and every rejected call
+  gets our `error_code` and an audit row.
+- **Fusion moved client-side.** Qdrant's `FusionQuery(RRF)` returned tied results in arbitrary
+  order (27 of 60 eval queries changed order between identical calls). Both retrievers now
+  go out in one `query_batch_points` request and are fused in Python with RRF k=2 and
+  chunk_id tie-breaks. See `docs/retrieval.md`.
+- **Case id:** ADK `McpToolset(header_provider=...)` exists, so the header route is the
+  primary one; the `case_id` argument stays as a fallback.
+

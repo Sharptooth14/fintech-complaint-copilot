@@ -11,7 +11,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 - [x] **Phase 0: Scaffolding** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 1: Data layer and infra** — 16/16 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 2: MCP server** — 0/17 tasks *(next)*
+- [ ] **Phase 2: MCP server** — 16/17 tasks *(in progress: P2.16 needs a push; gate met locally)* · 2026-12-21 →
 - [ ] **Phase 3: Serving spike** — 0/10 tasks
 - [ ] **Phase 4: Agent, memory and API** — 0/18 tasks
 - [ ] **Phase 5: Evals and full CI** — 0/11 tasks
@@ -19,11 +19,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 26 / 122 tasks done (2 of 9 phases).**
+**Overall: 42 / 122 tasks done (2 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 2, the MCP server.
+- **Now:** Phase 2 wrap-up: commit, push, confirm the `contract` and `retrieval-eval` CI jobs are green.
 - **Next:** Phase 3 serving spike (alongside Phase 2); start Phase 6 data prep (CFPB download and
   silver urgency labels) early, because of Gemini rate limits.
 
@@ -31,7 +31,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 - [ ] Add `GOOGLE_API_KEY` to the local `.env` (needed for P4.2 and the P6.4 silver labels)
 - [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
-- [ ] Review the 60 retrieval eval queries (P2.13)
+- [ ] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13)
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5)
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
 - [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
@@ -43,7 +43,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [ ] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — P3.3
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
-- [ ] **Q6** ADK details: `MCPToolset` header support for the case id, `BaseMemoryService` signatures, `DatabaseSessionService` driver, `output_schema` with tools, `adk eval` flags — P4.1
+- [ ] **Q6** ADK details: ~~`MCPToolset` header support for the case id~~ (yes: `header_provider`, checked with google-adk 2.17.1 against this server, 2026-12-21), `BaseMemoryService` signatures, `DatabaseSessionService` driver, `output_schema` with tools, `adk eval` flags — P4.1
 - [x] **Q7** US or India framing — **US** (2026-12-21)
 - [x] **Q8** DVC remote — **HF dataset repo instead of DVC** (2026-12-21)
 
@@ -83,23 +83,23 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 2: MCP server ([plan](phase-2-mcp-server.md))
 
-- [ ] **P2.1** Add deps: `mcp` (official SDK), `psycopg-pool`, `jsonschema` (tests)
-- [ ] **P2.2** `schemas.py`: input/output models for both tools with the limits above
-- [ ] **P2.3** `errors.py`: `ErrorCode`, `ToolError`, conversion to an MCP error result
-- [ ] **P2.4** `retrieval.py`: `HybridRetriever` with filters, RRF, truncation, warm-up
-- [ ] **P2.5** `queries.py`: registry of the four named queries, validation, row shaping
-- [ ] **P2.6** `audit.py`: `AuditLogger` (fail closed)
-- [ ] **P2.7** `server.py`: FastMCP, streamable HTTP on `0.0.0.0:8765/mcp`, `/health`, case-id header/…
-- [ ] **P2.8** `infra/mcp/Dockerfile` and compose service `mcp`
-- [ ] **P2.9** Unit tests: validation, error mapping, SQL templates, row shaping, truncation
-- [ ] **P2.10** Contract tests (`tests/contract/`): real MCP client (`streamablehttp_client` + `ClientS…
-- [ ] **P2.11** Negative tests: missing `customer_id`, unknown `query_name`, `top_k=50`, `days=0`, malf…
-- [ ] **P2.12** Audit tests: a call writes exactly one row with the right `case_id` and `row_count`
-- [ ] **P2.13** Draft 60 retrieval eval queries
-- [ ] **P2.14** `scripts/eval_retrieval.py`: Recall@5, MRR@10, per-product breakdown, JSON report, MLfl…
-- [ ] **P2.15** Retrieval experiments: dense vs BM25 vs hybrid; prefetch 20/30/50; with and without the…
-- [ ] **P2.16** CI: turn `integration` into `contract` (adds MCP contract and negative tests) and add a…
-- [ ] **P2.17** ADR 0002: named queries over text-to-SQL ("least privilege at the tool layer")
+- [x] **P2.1** Add deps: `mcp` (official SDK), `psycopg-pool`, `jsonschema` (tests) — 2026-12-21 · not committed · mcp 2.4.0 (v2 SDK: `MCPServer`, `streamable_http_client`); psycopg-pool; jsonschema; mlflow-skinny (dev)
+- [x] **P2.2** `schemas.py`: input/output models for both tools with the limits above — 2026-12-21 · not committed · Input schemas simplified for Gemini (no `anyOf`/null/titles); shared taxonomy in `common/taxonomy.py`
+- [x] **P2.3** `errors.py`: `ErrorCode`, `ToolError`, conversion to an MCP error result — 2026-12-21 · not committed · Messages name the field and rule, never the rejected value
+- [x] **P2.4** `retrieval.py`: `HybridRetriever` with filters, RRF, truncation, warm-up — 2026-12-21 · not committed · Client-side RRF (k=2) with deterministic tie-breaks; Qdrant server RRF was nondeterministic (27/60 queries reordered)
+- [x] **P2.5** `queries.py`: registry of the four named queries, validation, row shaping — 2026-12-21 · not committed · Literal SQL constants over `v_*` only; customer mismatch on `transaction_by_id` returns NOT_FOUND
+- [x] **P2.6** `audit.py`: `AuditLogger` (fail closed) — 2026-12-21 · not committed
+- [x] **P2.7** `server.py`: FastMCP, streamable HTTP on `0.0.0.0:8765/mcp`, `/health`, case-id header/… — 2026-12-21 · not committed · Subclassed `MCPServer` (`list_tools`/`call_tool`) so the server validates and audits every call; Host allow-list; MCP Inspector CLI lists and calls both tools
+- [x] **P2.8** `infra/mcp/Dockerfile` and compose service `mcp` — 2026-12-21 · not committed · RSS about 310 MB; image 1.18 GB; healthy in about 20 s on first start
+- [x] **P2.9** Unit tests: validation, error mapping, SQL templates, row shaping, truncation — 2026-12-21 · not committed · 109 unit tests; `src/mcp_server` coverage 80% (`server.py`) to 100% per file, 93% project-wide
+- [x] **P2.10** Contract tests (`tests/contract/`): real MCP client (`streamablehttp_client` + `ClientS… — 2026-12-21 · not committed · Run in both protocol modes (2026-07-28 and legacy initialize)
+- [x] **P2.11** Negative tests: missing `customer_id`, unknown `query_name`, `top_k=50`, `days=0`, malf… — 2026-12-21 · not committed · 22 negative cases; base-table fingerprint unchanged
+- [x] **P2.12** Audit tests: a call writes exactly one row with the right `case_id` and `row_count` — 2026-12-21 · not committed
+- [x] **P2.13** Draft 60 retrieval eval queries — 2026-12-21 · not committed · 60 queries (25 complaint, 35 analyst); user review requested
+- [x] **P2.14** `scripts/eval_retrieval.py`: Recall@5, MRR@10, per-product breakdown, JSON report, MLfl… — 2026-12-21 · not committed
+- [x] **P2.15** Retrieval experiments: dense vs BM25 vs hybrid; prefetch 20/30/50; with and without the… — 2026-12-21 · not committed · Chosen: hybrid, RRF k=2, prefetch 30, product filter, title prefix: Recall@5 0.867, MRR@10 0.863 (`docs/retrieval.md`)
+- [ ] **P2.16** CI: turn `integration` into `contract` (adds MCP contract and negative tests) and add a… *(in progress: jobs written; needs a push to confirm green on GitHub)*
+- [x] **P2.17** ADR 0002: named queries over text-to-SQL ("least privilege at the tool layer") — 2026-12-21 · not committed · `docs/adr/0002-named-queries-over-text-to-sql.md`
 
 ### Phase 3: Serving spike ([plan](phase-3-serving-spike.md))
 
@@ -208,7 +208,9 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Full seed time | about 55 s | `scripts/seed.py` |
 | Policy corpus | 34 docs · 341 chunks (average 164 tokens) | `scripts/ingest_policies.py` |
 | Ingestion time (CPU) | about 60 s | `scripts/ingest_policies.py` |
-| Recall@5 / MRR | — | P2.14 |
+| Recall@5 / MRR@10 (60 queries) | 0.867 / 0.863 | `scripts/eval_retrieval.py`, hybrid k=2 |
+| MCP latency (container) | search p50 26 ms · named query p50 11 ms | `docs/mcp.md` |
+| MCP server RSS | about 310 MB | `docker stats` |
 | Triage latency (local GGUF) | — | P3.8, P6.16 |
 | Agent trajectory / response match | — | P5.5 |
 
@@ -221,3 +223,4 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | Phase 1 done (`13dba1d`). Chunk size changed to ≤ 260 tokens to fit the 1,200-char tool cap; fixed `DATA_AS_OF`; planted scenarios get their own random stream; MLflow job runners disabled |
 | 2026-12-21 | Phase plans expanded with design, task ids and acceptance criteria; `progress.md` added |
 | 2026-12-21 | `progress.md` switched to tick-box checklists |
+| 2026-12-21 | Phase 2 implemented (not yet committed). mcp SDK is 2.x; Qdrant server-side RRF replaced by deterministic client-side fusion (k=2); `retrieval_rrf_k` setting added |

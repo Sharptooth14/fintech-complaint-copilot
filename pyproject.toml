@@ -10,6 +10,8 @@ dependencies = [
     "fastembed>=0.10.0",
     "httpx>=0.29.0",
     "lxml>=6.2.1",
+    "mcp>=2.4.0",
+    "psycopg-pool>=3.3.4",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
@@ -25,6 +27,8 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "pre-commit>=4.0",
+    "jsonschema>=4.26.0",
+    "mlflow-skinny>=3.19.0",
 ]
 
 [build-system]
