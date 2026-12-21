@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp eval-retrieval setup
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp model-server model-server-stop bench-serving eval-retrieval setup
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -29,6 +29,15 @@ up:               ## Start postgres, qdrant, mlflow
 
 mcp:              ## Run the MCP server locally on :8765 (or: docker compose up -d mcp)
 	uv run python -m mcp_server.server
+
+model-server:     ## Start llama-server for triage on :8080 (scripts/start_model_server.sh)
+	scripts/start_model_server.sh
+
+model-server-stop:
+	scripts/start_model_server.sh --stop
+
+bench-serving:    ## Serving benchmark against the running model server (docs/serving.md)
+	uv run python scripts/bench_serving.py --engine llama.cpp --threads 4
 
 down:
 	docker compose down

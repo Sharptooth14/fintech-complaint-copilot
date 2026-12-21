@@ -31,6 +31,9 @@ mlartifacts/
 eval/.cache/
 eval/reports/
 
+# Local model server (scripts/start_model_server.sh)
+.run/
+
 # Editors / OS
 .idea/
 .vscode/

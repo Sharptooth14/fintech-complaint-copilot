@@ -12,20 +12,20 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 0: Scaffolding** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 1: Data layer and infra** — 16/16 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 2: MCP server** — 17/17 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 3: Serving spike** — 0/10 tasks *(next)*
-- [ ] **Phase 4: Agent, memory and API** — 0/18 tasks
+- [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
+- [ ] **Phase 4: Agent, memory and API** — 0/18 tasks *(next)*
 - [ ] **Phase 5: Evals and full CI** — 0/11 tasks
 - [ ] **Phase 6: Fine-tune** — 0/20 tasks
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 43 / 122 tasks done (3 of 9 phases).**
+**Overall: 53 / 122 tasks done (4 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 3 serving spike.
-- **Next:** Phase 4 agent; start Phase 6 data prep (CFPB download and
-  silver urgency labels) early, because of Gemini rate limits.
+- **Now:** Phase 4 agent (triage on Gemini until Phase 6; local server ready via `make model-server`).
+- **Next:** start Phase 6 data prep (CFPB download and silver urgency labels) early, because of
+  Gemini rate limits.
 
 ## Waiting on the user
 
@@ -39,8 +39,8 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 ## Open questions
 
 - [ ] **Q1** Gemini model ids and free-tier limits on the user's AI Studio key — resolved in P4.2
-- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5-2B architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11
-- [ ] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — P3.3
+- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5-2B architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`; stock GGUF `unsloth/Qwen3.5-2B-GGUF`). Unsloth export and 4-bit checkpoint id still open (P6.11)*
+- [x] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — `http://127.0.0.1:10100/inference/v1`; `response_format` json_schema accepted (CLI 0.3.47, 2026-12-21). Moot: llama.cpp ships
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
 - [ ] **Q6** ADK details: ~~`MCPToolset` header support for the case id~~ (yes: `header_provider`, checked with google-adk 2.17.1 against this server, 2026-12-21), `BaseMemoryService` signatures, `DatabaseSessionService` driver, `output_schema` with tools, `adk eval` flags — P4.1
@@ -103,16 +103,16 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 3: Serving spike ([plan](phase-3-serving-spike.md))
 
-- [ ] **P3.1** Install Node LTS check; `npm i -g @magnitudedev/cli`; `magnitude setup`; save the hardw…
-- [ ] **P3.2** Find the stock GGUF on Hugging Face; download to `models/` (gitignored); note the exact…
-- [ ] **P3.3** `magnitude model add` the GGUF; find the OpenAI base URL and port (`magnitude docs`)
-- [ ] **P3.4** Build `llama-server` (CPU, AVX2) or install a release binary; run `-m <gguf> -c 2048 -t…
-- [ ] **P3.5** Same request through ADK `LiteLlm(model="openai/<name>", api_base=..., api_key="not-nee…
-- [ ] **P3.6** Write `eval/serving/bench_complaints.jsonl` (20 complaints) and the draft triage prompt…
-- [ ] **P3.7** `scripts/bench_serving.py` (engine-agnostic, OpenAI API, psutil RAM sampler, MLflow log…
-- [ ] **P3.8** Run the matrix; log to MLflow
-- [ ] **P3.9** Comparison table and decision in `docs/serving.md`; update `.env.example` with the chos…
-- [ ] **P3.10** `scripts/start_model_server.sh` for the chosen engine (used locally and by CI's `ci_sta…
+- [x] **P3.1** Install Node LTS check; `npm i -g @magnitudedev/cli`; `magnitude setup`; save the hardw… — 2026-12-21 · `TBD` · Magnitude 0.3.47 via `magnitude.dev/install.sh` (the npm package is a stale 0.0.15 coding agent; no `setup` command, report from `magnitude hardware`); `docs/hardware_profile.md`
+- [x] **P3.2** Find the stock GGUF on Hugging Face; download to `models/` (gitignored); note the exact… — 2026-12-21 · `TBD` · `unsloth/Qwen3.5-2B-GGUF` @ `f6d5376` `Qwen3.5-2B-Q4_K_M.gguf`, sha256 recorded in `docs/serving.md`
+- [x] **P3.3** `magnitude model add` the GGUF; find the OpenAI base URL and port (`magnitude docs`) — 2026-12-21 · `TBD` · `models folders add` finds the local GGUF; `127.0.0.1:10100/inference/v1`; thinking needs `reasoning_effort: none` per request
+- [x] **P3.4** Build `llama-server` (CPU, AVX2) or install a release binary; run `-m <gguf> -c 2048 -t… — 2026-12-21 · `TBD` · Prebuilt b13565 CPU release (no compiler; `libgomp` from `apt download`); needs `--reasoning off`, `-t 4`, `--cache-ram 0`
+- [x] **P3.5** Same request through ADK `LiteLlm(model="openai/<name>", api_base=..., api_key="not-nee… — 2026-12-21 · `TBD` · google-adk 2.17.1 + litellm 1.114.2 against both engines
+- [x] **P3.6** Write `eval/serving/bench_complaints.jsonl` (20 complaints) and the draft triage prompt… — 2026-12-21 · `TBD` · 20 written complaints, 121–647 tokens; draft prompt 452 tokens; draft `TriageResult` in `src/copilot/schemas.py`
+- [x] **P3.7** `scripts/bench_serving.py` (engine-agnostic, OpenAI API, psutil RAM sampler, MLflow log… — 2026-12-21 · `TBD` · Streaming TTFT, server `timings`, process-tree RSS sampler, `full_cache_hits` guard
+- [x] **P3.8** Run the matrix; log to MLflow — 2026-12-21 · `TBD` · 8 runs in `serving-bench` (llama.cpp 4/8 threads × schema off/on, Magnitude off/on, one repeat each)
+- [x] **P3.9** Comparison table and decision in `docs/serving.md`; update `.env.example` with the chos… — 2026-12-21 · `TBD` · **llama.cpp chosen** (user decision): 1.5× faster decode and 0.5 GB less RAM than Magnitude, which also passed the spec criteria
+- [x] **P3.10** `scripts/start_model_server.sh` for the chosen engine (used locally and by CI's `ci_sta… — 2026-12-21 · `TBD` · Installs the pinned release if missing, pid file in `.run/`, `--stop`; `make model-server`
 
 ### Phase 4: Agent, memory and API ([plan](phase-4-agent-memory-api.md))
 
@@ -211,7 +211,10 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Recall@5 / MRR@10 (60 queries) | 0.867 / 0.863 | `scripts/eval_retrieval.py`, hybrid k=2 |
 | MCP latency (container) | search p50 26 ms · named query p50 11 ms | `docs/mcp.md` |
 | MCP server RSS | about 310 MB | `docker stats` |
-| Triage latency (local GGUF) | — | P3.8, P6.16 |
+| Triage latency, stock Qwen3.5-2B Q4_K_M (llama.cpp, 4 threads) | median 9.7 s · p95 17.9–19.0 s · gen 9.5 tok/s · prompt 45 tok/s | `scripts/bench_serving.py`, `docs/serving.md` |
+| Triage latency, same GGUF on Magnitude 0.3.47 | median 12.2–14.7 s · p95 21–24 s · gen 6.2 tok/s | `docs/serving.md` |
+| Model server RSS | llama-server 2.0 GB · Magnitude 2.5–2.7 GB | `bench_serving.py` psutil sampler |
+| Triage latency (fine-tuned GGUF) | — | P6.16 |
 | Agent trajectory / response match | — | P5.5 |
 
 ## Change log
@@ -225,3 +228,4 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | `progress.md` switched to tick-box checklists |
 | 2026-12-21 | Qdrant image bumped v1.15.4 → v1.20.4 to match qdrant-client 1.20 (volume recreated, corpus re-ingested; retrieval metrics unchanged). Retrieval eval queries approved. P2P counterparty first names in `merchant` kept by decision |
 | 2026-12-21 | Phase 2 done (`08905d4`, CI green). mcp SDK is 2.x; Qdrant server-side RRF replaced by deterministic client-side fusion (k=2); `retrieval_rrf_k` setting added |
+| 2026-12-21 | Phase 3 done. llama.cpp ships for triage (Magnitude passed the spec criteria but was slower and heavier). Spec drift recorded: Magnitude install/commands changed in 0.3.x; WSL image is Ubuntu 26.04; Qwen3.5 thinking must be disabled; `psutil` added to dev deps |
