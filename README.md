@@ -8,7 +8,7 @@ Built with Google ADK (multi-agent), a custom MCP server, pgvector long-term mem
 fine-tuned Qwen3.5-4B served by llama.cpp (GPU when present, CPU otherwise), MLflow and GitHub
 Actions eval gates.
 
-> Status: under construction (Phases 1–3 done: data layer, MCP server, serving spike). Results tables land here as runs complete.
+> Status: under construction (Phases 1–4 done: data layer, MCP server, serving spike, agent/memory/API). Results tables land here as runs complete.
 
 ## Quick start (dev)
 

@@ -13,17 +13,17 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 1: Data layer and infra** — 16/16 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 2: MCP server** — 17/17 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 4: Agent, memory and API** — 17/18 tasks *(in progress: P4.6 prompt review)* · gate runs passed · 2026-12-21 →
+- [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [ ] **Phase 5: Evals and full CI** — 0/11 tasks
 - [ ] **Phase 6: Fine-tune** — 0/20 tasks
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 70 / 122 tasks done (4 of 9 phases).**
+**Overall: 71 / 122 tasks done (5 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 4: user review of `prompts/investigator.md` and `prompts/drafter.md` (P4.6), then close the phase.
+- **Now:** Phase 5: evals and full CI.
 - **Later in Phase 5:** count integration tests in coverage (unit-only coverage is 80.5%, just over the gate).
 - **Next:** start Phase 6 data prep (CFPB download and silver urgency labels) early, because of
   Gemini rate limits.
@@ -33,7 +33,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] Add `GOOGLE_API_KEY` to the local `.env` — done 2026-12-21
 - [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
 - [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
-- [ ] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6)
+- [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5)
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
 - [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
@@ -123,19 +123,19 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P4.3** `schemas.py` — 2026-12-21 · `56e7b0f` · `Findings`/`Draft` accepted unchanged by Gemini as `set_model_response` declarations; money is `Decimal` rounded to cents but advertised as a number; `TxnRecord` adds `direction`, `channel`, `related_txn_id` (needed by the refund cap); outcome/refund consistency validated
 - [x] **P4.4** `pii.py` + `redactor.py` — 2026-12-21 · `56e7b0f` · Zero hits on the policy corpus (CFPB phone allowlisted) and on 9,000 generated ids; raw complaint and `pii_map` ride in `temp:` state, so they are never persisted (tested through a Runner)
 - [x] **P4.5** `models.py` model factory — 2026-12-21 · `56e7b0f` · Own genai client (key from Settings, 20 s timeout, explicit retries); `FallbackLlm` Flash → Flash-Lite on 429/5xx before any output
-- [ ] **P4.6** Prompts `prompts/triage.md`, `investigator.md`, `drafter.md` (untrusted-content wrappin… *(blocked: user review of `investigator.md` and `drafter.md`)* · `triage.md` kept as benchmarked in Phase 3; templates rendered with `string.Template` (`$name`)
+- [x] **P4.6** Prompts `prompts/triage.md`, `investigator.md`, `drafter.md` (untrusted-content wrappin… — 2026-12-21 · `56e7b0f` · `investigator.md` and `drafter.md` approved by the user unchanged; `triage.md` kept as benchmarked in Phase 3; templates rendered with `string.Template` (`$name`)
 - [x] **P4.7** `triage.py` with retry and fallback — 2026-12-21 · `56e7b0f` · Custom `TriageAgent` (primary → retry with the error → fallback; model errors skip the retry); Gemini needs `response_json_schema` (its `response_schema` rejects `additionalProperties`), LiteLLM gets the Pydantic class; live on 3.5 Flash-Lite about 1.3 s and 55 output tokens per complaint
-- [x] **P4.8** `investigator.py` with MCPToolset, `load_memory`, tool limit — 2026-12-21 · `scope_customer` pins `query_transactions` to the triage customer (blocks it without one); own `load_memory` (product-scoped, once per case); planted runs call the expected tools
-- [x] **P4.9** `drafter.py` + `postchecks.py` — 2026-12-21 · Refund cap = largest cited non-fee debit + cited fee debits; manager flag above $2,500 added; one regeneration with the failures, failing drafts kept for review (unit tested)
+- [x] **P4.8** `investigator.py` with MCPToolset, `load_memory`, tool limit — 2026-12-21 · `56e7b0f` · `scope_customer` pins `query_transactions` to the triage customer (blocks it without one); own `load_memory` (product-scoped, once per case); planted runs call the expected tools
+- [x] **P4.9** `drafter.py` + `postchecks.py` — 2026-12-21 · `56e7b0f` · Refund cap = largest cited non-fee debit + cited fee debits; manager flag above $2,500 added; one regeneration with the failures, failing drafts kept for review (unit tested)
 - [x] **P4.10** `callbacks.py` — 2026-12-21 · `56e7b0f` · PII guard raises `PiiBlocked` (checks patterns and the case's known values); tool limit exempts `set_model_response`; audit rows per model call, tool call and agent step via `copilot/audit.py` (fail closed); tested in a Runner with a scripted model
-- [x] **P4.11** `agent.py` root `SequentialAgent`; runs in `adk web src` — 2026-12-21 · Duplicate-charge case through `adk api_server src --memory_service_uri pgvector://` (same loader as `adk web`); `make adk-web`
+- [x] **P4.11** `agent.py` root `SequentialAgent`; runs in `adk web src` — 2026-12-21 · `56e7b0f` · Duplicate-charge case through `adk api_server src --memory_service_uri pgvector://` (same loader as `adk web`); `make adk-web`
 - [x] **P4.12** `src/memory/ranking.py` — 2026-12-21 · `56e7b0f`
 - [x] **P4.13** `src/memory/service.py` (search + add) — 2026-12-21 · `56e7b0f` · `search_episodic(product)` for our `load_memory`; ADK `search_memory` across products; `add_session_to_memory` a no-op; `customer_id` never selected; integration tests on pgvector
 - [x] **P4.14** `src/memory/writer.py` (summary, facts, merge > 0.92) — 2026-12-21 · `56e7b0f` · `prepare_memory` (LLM calls, outside the transaction) + `apply_memory` (inside it); summary re-redacted; a reworded repeat of a fact merges (cosine > 0.92) and only then reaches the drafter
 - [x] **P4.15** `src/memory/expiry.py` + `scripts/expire_memory.py` — 2026-12-21 · `56e7b0f` · Erasure rolls back if its audit row cannot be written
-- [x] **P4.16** `src/api/` routes, runner wiring, 60 s timeout, analyst header — 2026-12-21 · Migration 0004 (`adk` schema, case result columns); integration test: approve → memory row, reject → none, raw complaint absent from ADK tables
-- [x] **P4.17** `infra/api/Dockerfile`, compose service `api` — 2026-12-21 · Image 490 MB; healthy in 15 s; RSS 401 MiB idle, 598 MiB peak during the planted run (1 GiB limit)
-- [x] **P4.18** Latency measurement for 5 planted scenarios (Gemini triage) — 2026-12-21 · `scripts/run_planted.py`: 13–39 s per case, median about 17 s, all on the Flash-Lite fallback (Flash overloaded); late-fee case first failed on a double 503, fixed in `FallbackLlm`, then refund $40.07 as expected
+- [x] **P4.16** `src/api/` routes, runner wiring, 60 s timeout, analyst header — 2026-12-21 · `56e7b0f` · Migration 0004 (`adk` schema, case result columns); integration test: approve → memory row, reject → none, raw complaint absent from ADK tables
+- [x] **P4.17** `infra/api/Dockerfile`, compose service `api` — 2026-12-21 · `56e7b0f` · Image 490 MB; healthy in 15 s; RSS 401 MiB idle, 598 MiB peak during the planted run (1 GiB limit)
+- [x] **P4.18** Latency measurement for 5 planted scenarios (Gemini triage) — 2026-12-21 · `56e7b0f` · `scripts/run_planted.py`: 13–39 s per case, median about 17 s, all on the Flash-Lite fallback (Flash overloaded); late-fee case first failed on a double 503, fixed in `FallbackLlm`, then refund $40.07 as expected
 
 ### Phase 5: Evals and full CI ([plan](phase-5-evals-ci.md))
 
@@ -240,4 +240,5 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | P4.1 spike (`docs/adk_notes.md`). Plan changes: own `load_memory` tool (ADK's cannot filter by product); ADK session tables in schema `adk`; tool limit excludes `set_model_response`; `SequentialAgent` kept on the 2.17.x pin despite its deprecation |
 | 2026-12-21 | P4.2: Gemini 2.5 unavailable to the new key; models moved to 3.5 Flash (Flash-Lite fallback on 503/504) and 3.5 Flash-Lite for bulk/triage (ADR 0001 §4 revised). The default genai client retries overloaded models for minutes, so calls need an explicit timeout and retry policy |
 | 2026-12-21 | Phase 4 work pushed before the gate closes (user request): 17/18 tasks; P4.6 waits for prompt review. Gate runs: all four planted scenario types end to end on Gemini through the API container; approve/reject memory integration test green |
+| 2026-12-21 | Phase 4 done (`56e7b0f`): investigator and drafter prompts approved unchanged (P4.6). Commit ids filled in for P4.8, P4.9, P4.11, P4.16–P4.18 |
 | 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |
