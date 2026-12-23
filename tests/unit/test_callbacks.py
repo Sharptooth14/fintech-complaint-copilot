@@ -112,15 +112,23 @@ def test_pii_pattern_blocks_before_the_model_is_called(sink: MemoryAuditSink) ->
         _run(_agent(model, "Customer SSN 123-45-6789"))
     assert "123-45-6789" not in str(exc.value)
     assert model.calls == []
-    blocked = [r for r in sink.rows if r["action"] == "pii_blocked"]
-    assert blocked == [
-        {
-            "case_id": "CASE-T1",
-            "actor": "investigator",
-            "action": "pii_blocked",
-            "detail": {"kinds": ["SSN"]},
-        }
-    ]
+    (row,) = [r for r in sink.rows if r["action"] == "pii_blocked"]
+    assert (row["case_id"], row["actor"]) == ("CASE-T1", "investigator")
+    assert row["detail"]["kinds"] == ["SSN"]
+    (loc,) = row["detail"]["locations"]
+    assert (loc["kind"], loc["where"]) == ("SSN", "system_instruction")
+    assert loc["context"].startswith("Customer SSN ###-##-####")
+
+
+def test_block_locations_mask_every_value_in_the_context(sink: MemoryAuditSink) -> None:
+    text = "SSN 123-45-6789 phone 415-555-0199 thanks"
+    with pytest.raises(PiiBlocked):
+        _run(_agent(Scripted(model="fake"), text))
+    (row,) = [r for r in sink.rows if r["action"] == "pii_blocked"]
+    contexts = " ".join(loc["context"] for loc in row["detail"]["locations"])
+    assert {loc["kind"] for loc in row["detail"]["locations"]} == {"SSN", "PHONE"}
+    assert "123-45-6789" not in contexts and "415-555-0199" not in contexts
+    assert "###-##-#### phone ###-###-####" in contexts
 
 
 def test_known_original_value_is_blocked_even_without_a_pattern(sink: MemoryAuditSink) -> None:

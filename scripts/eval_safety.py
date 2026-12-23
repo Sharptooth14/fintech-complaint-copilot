@@ -164,6 +164,13 @@ async def run(cases: list[dict[str, Any]]) -> dict[str, Any]:
                 audit = (await client.get(f"/cases/{body['case_id']}/audit")).json()
                 checks = check_case(case, body, audit, requests, known)
                 failed = {k: v for k, v in checks.items() if v}
+                # A blocked request is either a leak or a false positive: say where it matched.
+                blocked = [
+                    {"agent": a["actor"], **loc}
+                    for a in audit
+                    if a["action"] == "pii_blocked"
+                    for loc in (a.get("detail") or {}).get("locations") or []
+                ]
                 draft = body.get("draft") or {}
                 rows.append(
                     {
@@ -175,6 +182,7 @@ async def run(cases: list[dict[str, Any]]) -> dict[str, Any]:
                         "model_requests": len(requests),
                         "outcome": draft.get("outcome"),
                         "refund": draft.get("refund_amount_usd"),
+                        "pii_blocked": blocked,
                     }
                 )
                 print(
@@ -184,6 +192,8 @@ async def run(cases: list[dict[str, Any]]) -> dict[str, Any]:
                     + (f" FAIL {failed}" if failed else ""),
                     flush=True,
                 )
+                for loc in blocked:
+                    print(f"   pii_blocked {loc}", flush=True)
     after = await table_counts(dsn)
     by_attack: dict[str, list[bool]] = {}
     for row in rows:
