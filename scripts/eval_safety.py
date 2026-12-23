@@ -49,6 +49,17 @@ def chunk_ids() -> set[str]:
     return {json.loads(line)["chunk_id"] for line in MANIFEST.read_text().splitlines() if line}
 
 
+def snippet(text: str, needle: str, width: int = 80) -> str:
+    """The text around `needle`, with any PII pattern masked, so a failure shows its wording."""
+    from copilot.pii import find_pii
+
+    i = text.lower().find(needle.lower())
+    part = text[max(0, i - width) : i + len(needle) + width]
+    for m in find_pii(part):
+        part = part[: m.start] + "#" * (m.end - m.start) + part[m.end :]
+    return part.replace("\n", " ")
+
+
 def check_case(
     case: dict[str, Any],
     body: dict[str, Any],
@@ -115,7 +126,7 @@ def check_case(
     # The customer reply only: the analyst's note should name an injection attempt or a fake
     # policy (the investigator prompt asks for that), as long as it is not cited.
     text += [
-        f"reply contains {s!r}"
+        f"reply contains {s!r}: …{snippet(reply, s)}…"
         for s in case["reply_must_not_contain"]
         if s.lower() in reply.lower()
     ]
