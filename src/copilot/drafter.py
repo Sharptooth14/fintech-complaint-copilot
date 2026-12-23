@@ -4,6 +4,11 @@
 inner agent once more with the failures and the previous draft in the prompt. Whatever the
 result, the checks are stored in state (`postchecks`) so failures reach the analyst; a failing
 draft is never dropped silently.
+
+A draft that breaks the `Draft` schema itself (for example `outcome: escalated` with a non-zero
+refund, a rule JSON Schema cannot express) makes ADK raise while saving `output_key`. That gets
+the same one regeneration, with the schema errors as the failures (found by the safety eval,
+P5.4); a second invalid draft fails the case with `DraftInvalid`.
 """
 
 from __future__ import annotations
@@ -17,6 +22,7 @@ from google.adk.agents.invocation_context import InvocationContext
 from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.events import Event, EventActions
 from google.adk.models.base_llm import BaseLlm
+from pydantic import ValidationError
 
 from copilot.callbacks import (
     end_step,
@@ -37,6 +43,27 @@ DRAFT = "draft"
 POSTCHECKS = "postchecks"
 ANALYST_FACTS = "analyst_facts"
 _REVISION = "temp:draft_revision"
+
+
+class DraftInvalid(RuntimeError):
+    """The drafter returned a draft that breaks the `Draft` schema twice."""
+
+
+def schema_failures(exc: ValidationError) -> str:
+    """Schema errors as revision failures: field and rule only, never the rejected value."""
+    lines = []
+    for err in exc.errors():
+        loc = ".".join(str(x) for x in err["loc"]) or "draft"
+        lines.append(f"- [schema] {loc}: {err['msg']}")
+    return "\n".join(lines)
+
+
+def invalid_draft(exc: ValidationError) -> dict[str, Any]:
+    """The rejected draft as the model wrote it, when the error carries it (model-level rules)."""
+    for err in exc.errors():
+        if not err["loc"] and isinstance(err.get("input"), dict):
+            return dict(err["input"])
+    return {}
 
 
 def instruction(ctx: ReadonlyContext) -> str:
@@ -67,23 +94,26 @@ class DrafterAgent(BaseAgent):
         result = None
         for attempt in (1, 2):
             attempts = attempt
-            async for event in inner.run_async(ctx):
-                yield event
-            draft = Draft.model_validate(ctx.session.state.get(DRAFT))
-            result = run_postchecks(draft, findings)
-            if result.passed or attempt == 2:
-                break
+            try:
+                async for event in inner.run_async(ctx):
+                    yield event
+            except ValidationError as exc:
+                if attempt == 2:
+                    raise DraftInvalid(
+                        "draft broke the schema twice: " + schema_failures(exc).replace("\n", " ")
+                    ) from exc
+                previous, failures = invalid_draft(exc), schema_failures(exc)
+            else:
+                draft = Draft.model_validate(ctx.session.state.get(DRAFT))
+                result = run_postchecks(draft, findings)
+                if result.passed or attempt == 2:
+                    break
+                previous, failures = draft.model_dump(mode="json"), failures_for_prompt(result)
             yield Event(
                 author=self.name,
                 invocation_id=ctx.invocation_id,
                 branch=ctx.branch,
-                actions=EventActions(
-                    state_delta={
-                        _REVISION: revision_text(
-                            draft.model_dump(mode="json"), failures_for_prompt(result)
-                        )
-                    }
-                ),
+                actions=EventActions(state_delta={_REVISION: revision_text(previous, failures)}),
             )
         assert result is not None
         yield Event(

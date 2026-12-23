@@ -2,7 +2,7 @@
 
     uv run python scripts/eval_retrieval.py                       # hybrid, prefetch 30
     uv run python scripts/eval_retrieval.py --mode dense --mlflow # log a retrieval-eval run
-    uv run python scripts/eval_retrieval.py --min-recall 0.85 --min-mrr 0.70   # CI gate
+    uv run python scripts/eval_retrieval.py --gate                # CI: eval/baselines.json
 
 Queries live in eval/retrieval/queries.jsonl and name relevant chunks by the ids pinned in
 corpus/chunk_manifest.jsonl. The retriever is the one the MCP server uses (HybridRetriever),
@@ -13,9 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import hashlib
 import json
-import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
@@ -25,6 +23,7 @@ from typing import Any
 from qdrant_client import AsyncQdrantClient
 
 from common.config import get_settings
+from common.provenance import file_hash, git_sha, thresholds
 from mcp_server.retrieval import HybridRetriever, RetrieverConfig
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -140,31 +139,6 @@ async def retrieve(
         await client.close()
 
 
-def git_sha() -> str:
-    try:
-        sha = subprocess.run(
-            ["git", "rev-parse", "--short=12", "HEAD"],  # noqa: S607
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        dirty = subprocess.run(
-            ["git", "status", "--porcelain"],  # noqa: S607
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        return sha + ("-dirty" if dirty else "")
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
-
-
-def file_hash(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
-
-
 def log_mlflow(report: dict[str, Any], out: Path, run_name: str | None) -> str:
     import mlflow
 
@@ -202,9 +176,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument("--mode", choices=["hybrid", "dense", "sparse"], default="hybrid")
-    parser.add_argument("--prefetch", type=int, default=30, help="prefetch limit per retriever")
-    parser.add_argument("--rrf-k", type=int, default=2, help="RRF constant k (hybrid only)")
+    # Defaults are the MCP server's own settings, so the gate tests what production runs.
+    s = get_settings()
+    parser.add_argument("--mode", choices=["hybrid", "dense", "sparse"], default=s.retrieval_mode)
+    parser.add_argument(
+        "--prefetch",
+        type=int,
+        default=s.retrieval_prefetch_limit,
+        help="prefetch limit per retriever (default: RETRIEVAL_PREFETCH_LIMIT)",
+    )
+    parser.add_argument(
+        "--rrf-k",
+        type=int,
+        default=s.retrieval_rrf_k,
+        help="RRF constant k (default: RETRIEVAL_RRF_K)",
+    )
     parser.add_argument("--no-product-filter", action="store_true")
     parser.add_argument("--collection", default="policies")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
@@ -212,7 +198,12 @@ def main() -> None:
     parser.add_argument("--run-name")
     parser.add_argument("--min-recall", type=float, help="fail if Recall@5 is below this")
     parser.add_argument("--min-mrr", type=float, help="fail if MRR@10 is below this")
+    parser.add_argument("--gate", action="store_true", help="thresholds from eval/baselines.json")
     args = parser.parse_args()
+    if args.gate:
+        gate = thresholds("retrieval")
+        args.min_recall = gate["recall_at_5"] if args.min_recall is None else args.min_recall
+        args.min_mrr = gate["mrr_at_10"] if args.min_mrr is None else args.min_mrr
 
     queries = load_queries()
     check_labels(queries)

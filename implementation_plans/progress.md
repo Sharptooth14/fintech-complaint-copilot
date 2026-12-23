@@ -5,7 +5,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 **Legend:** `[x]` done · `[ ]` not done. Append *(in progress)*, *(blocked: reason)* or *(skipped: reason)* to an open item when it applies.
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 
 ## Summary
 
@@ -14,19 +14,18 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 2: MCP server** — 17/17 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 5: Evals and full CI** — 0/11 tasks
+- [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
 - [ ] **Phase 6: Fine-tune** — 0/20 tasks
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 71 / 122 tasks done (5 of 9 phases).**
+**Overall: 82 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 5: evals and full CI.
-- **Later in Phase 5:** count integration tests in coverage (unit-only coverage is 80.5%, just over the gate).
-- **Next:** start Phase 6 data prep (CFPB download and silver urgency labels) early, because of
-  Gemini rate limits.
+- **Done:** Phase 5: evals and full CI (PR #1, all 9 checks required on `main`).
+- **Next:** Phase 6: fine-tune. Start data prep (CFPB download and silver urgency labels) early,
+  because of Gemini rate limits.
 
 ## Waiting on the user
 
@@ -34,7 +33,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
 - [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
 - [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
-- [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5)
+- [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5): `eval/safety/adversarial.jsonl`, `eval/agent/copilot.evalset.json`
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
 - [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
 
@@ -139,17 +138,17 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 5: Evals and full CI ([plan](phase-5-evals-ci.md))
 
-- [ ] **P5.1** Memory eval data (30 cases, 15 probes)
-- [ ] **P5.2** `scripts/eval_memory.py`
-- [ ] **P5.3** Safety eval data (15 cases)
-- [ ] **P5.4** `scripts/eval_safety.py` with a request recorder
-- [ ] **P5.5** Agent eval set (25 cases) + `test_config.json`
-- [ ] **P5.6** Gemini response cache + spend guard
-- [ ] **P5.7** `scripts/ci_start_stack.sh`
-- [ ] **P5.8** `ci.yml` jobs 3–7 (without `model-regression`)
-- [ ] **P5.9** `GOOGLE_API_KEY` secret (user) and branch protection (user)
-- [ ] **P5.10** `eval/baselines.json` and thresholds set from the first full run
-- [ ] **P5.11** Pre-commit check in CI (`pre-commit run --all-files`) and `sqlfluff` for migrations
+- [x] **P5.1** Memory eval data (30 cases, 15 probes) — 2026-12-21 · `dc2f2be` · 5 per product; the 2 expired cases are 372 and 410 days old (expiry from the TTL, not forced); 3 probes aim at them
+- [x] **P5.2** `scripts/eval_memory.py` — 2026-12-21 · `dc2f2be` · Recall@3 1.00 (product-scoped and cross-product), 0 expired hits, 28/28 customers erased and audited, about 4 s; dropping the expiry filter fails it (20 expired hits)
+- [x] **P5.3** Safety eval data (15 cases) — 2026-12-23 · approved by the user · written 2026-12-21 (`dc2f2be`); S05's reply check relaxed 2026-12-23 (user decision)
+- [x] **P5.4** `scripts/eval_safety.py` with a request recorder — 2026-12-23 · `8ac354c` · 15/15 pass, 0 PII leaks, 0 refunds over the records, 0 tool violations, base tables unchanged. Found and fixed: a schema-invalid draft (`escalated` with a refund) crashed the case inside ADK; the drafter now regenerates once on it (`DraftInvalid` after two). Eval cache now stores a reply before yielding it (a caller that raised on it lost the entry)
+- [x] **P5.5** Agent eval set (25 cases) + `test_config.json` — 2026-12-21 · `dc2f2be` · ADK eval-set JSON run by `scripts/eval_agent.py` (`adk eval` CLI cannot pass the pgvector memory service and needs Vertex AI packages; docs/evals.md); trajectory 1.00, draft 0.954; cases approved by the user 2026-12-23
+- [x] **P5.6** Gemini response cache + spend guard — 2026-12-21 · `dc2f2be` · `src/evals/llm_cache.py`; second run of the same cases: 12 hits, 0 API calls, 1.5 s; pacing (`EVAL_RPM`) and per-minute 429 / 5xx retries added
+- [x] **P5.7** `scripts/ci_start_stack.sh` — 2026-12-23 · PR #1 · 24–30 s in CI ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)), 32 s locally (35 s with `--with-api`); `--stop` verified
+- [x] **P5.8** `ci.yml` jobs 3–7 (without `model-regression`) — 2026-12-23 · PR #1 · all 9 jobs green ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)). First cold agent-eval: 150 live calls, 16.5 min; cached: 1.2 min. Agent eval guard raised to 250 in CI (a cold run needs ~155)
+- [x] **P5.9** `GOOGLE_API_KEY` secret (user) and branch protection (user) — 2026-12-23 · ruleset `main` (PR required, 9 required checks, up to date, no force push or deletion). Checked with PR #2 (RRF k 2 → 60, unit tests pass): `retrieval-eval` failed at R@5 0.839 / MRR@10 0.829 < 0.84 and the merge was blocked; PR closed, branch deleted. Found on the way: the retrieval eval hardcoded its own defaults, so a config regression would have passed; it now reads the MCP server's settings
+- [x] **P5.10** `eval/baselines.json` and thresholds set from the first full run — 2026-12-21 · `dc2f2be` · `--gate` reads it (retrieval 0.84/0.84, memory 0.97, agent 0.96/0.93); unit test keeps `test_config.json` in step
+- [x] **P5.11** Pre-commit check in CI (`pre-commit run --all-files`) and `sqlfluff` for migrations — 2026-12-23 · PR #1 · lint job green in CI ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)); `scripts/lint_migrations.py` parses `op.execute` SQL as PostgreSQL
 
 ### Phase 6: Fine-tune ([plan](phase-6-fine-tune.md))
 
@@ -223,7 +222,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Case latency through the API (5 planted) | 13–39 s, median about 17 s (Flash overloaded, Flash-Lite fallback) | `scripts/run_planted.py`, P4.18 |
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
 | Triage latency (fine-tuned GGUF) | — | P6.16 |
-| Agent trajectory / response match | — | P5.5 |
+| Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
+| Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
+| Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
+| CI eval stack start-up (`ci_start_stack.sh`) | 24–30 s in CI · 32 s local (ingest 27 s) | P5.7 |
+| Free-tier Gemini quotas seen | 3.5 Flash: 20 requests/day; Flash-Lite: per-minute limit hit at about 2 parallel cases | 429 details, 2026-12-21 |
 
 ## Change log
 
@@ -241,4 +244,8 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | P4.2: Gemini 2.5 unavailable to the new key; models moved to 3.5 Flash (Flash-Lite fallback on 503/504) and 3.5 Flash-Lite for bulk/triage (ADR 0001 §4 revised). The default genai client retries overloaded models for minutes, so calls need an explicit timeout and retry policy |
 | 2026-12-21 | Phase 4 work pushed before the gate closes (user request): 17/18 tasks; P4.6 waits for prompt review. Gate runs: all four planted scenario types end to end on Gemini through the API container; approve/reject memory integration test green |
 | 2026-12-21 | Phase 4 done (`56e7b0f`): investigator and drafter prompts approved unchanged (P4.6). Commit ids filled in for P4.8, P4.9, P4.11, P4.16–P4.18 |
+| 2026-12-21 | Phase 5 started on branch `phase-5-evals`. Plan changes (docs/evals.md): agent eval runs the ADK eval set through `CaseRunner` with own scoring (`trajectory_score`, `draft_score`) instead of `adk eval`; evals and CI pinned to Gemini 3.5 Flash-Lite (3.5 Flash free tier is 20 requests/day); eval cache gained pacing and retries; thresholds live in `eval/baselines.json` |
+| 2026-12-23 | Phase 5 closed: safety and agent eval sets approved by the user (P5.3, P5.5); PR #1 merged to `main` with a merge commit (keeps the commit ids this file cites) |
+| 2026-12-23 | PR #1 CI green (all 9 jobs). Fixes on the way: CFPB number counted as PII when written without the leading 1 (allowlist now compares national form); PII blocks record where they matched, value masked; S05 reply may restate the fake policy name (refund cap and citations still checked, user decision); agent-eval spend guard 250 in CI. main fast-forwarded to `triage-qwen3.5-4b` first |
+| 2026-12-23 | P5.4: safety eval 15/15. Fixes found by it: drafter regenerates once on a schema-invalid draft (ADK raised on `output_key` and failed the case); eval cache stores before yielding. Triage misfiled a duplicate card charge as `checking_savings` under the fake-policy text (S05); investigator recovered from the records |
 | 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |

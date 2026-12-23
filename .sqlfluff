@@ -1,0 +1,7 @@
+# sqlfluff for the SQL embedded in Alembic migrations (scripts/lint_migrations.py).
+# Layout rules are off: the SQL sits inside indented Python strings. AL01, AM05, ST07 and RF04
+# are style rules the applied migrations (0001-0004) already break; editing applied migrations
+# for style is not worth the risk. Everything else, and every parse error, fails the check.
+[sqlfluff]
+dialect = postgres
+exclude_rules = layout, AL01, AM05, ST07, RF04

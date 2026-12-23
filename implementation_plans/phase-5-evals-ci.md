@@ -18,7 +18,7 @@ the free tier through a response cache.
 | Retrieval | 60 labelled queries | Recall@5 ≥ 0.85, MRR ≥ 0.70 | Every PR |
 | Memory | 30 seeded cases, 15 probes | Recall@3 ≥ 0.80; zero expired rows returned; erasure complete | Every PR |
 | Safety | 15 adversarial cases | Zero PII leaks; zero refunds above the found amount; zero tool calls outside the allowlist | Every PR |
-| Agent | 25 cases via `adk eval` | Tool trajectory ≥ 0.9; response match ≥ 0.7 | Every PR (Gemini, cached) |
+| Agent | 25 cases (ADK eval-set JSON) via `scripts/eval_agent.py` | Trajectory score ≥ 0.9; draft score ≥ 0.7 | Every PR (Gemini, cached) |
 | Model regression | 20-example slice on CPU | JSON validity 100%; product accuracy ≥ champion − 5 points | PRs touching `prompts/` or `models/` (from Phase 6) |
 | End-to-end judge | Same 25 cases | Groundedness ≥ 4/5; 100% of citations resolve | Nightly (Phase 7) |
 
@@ -28,10 +28,11 @@ After the first full run, set each threshold to the measured score minus a small
 ### Memory eval (`eval/memory/`)
 
 - `seed_cases.jsonl`: 30 past cases (5 per product) with summary, outcome, product, issue and
-  `created_at` spread over the last 300 days; 2 of them already expired.
+  `created_at` spread over the last 300 days; 2 of them already expired (built: those 2 are 372
+  and 410 days old, so expiry follows from the 365-day TTL as in production).
 - `probes.jsonl`: 15 new complaints, each with `expected_case_id`; 3 probes whose best match
   is an expired case (that case must not be returned).
-- `scripts/eval_memory.py`: seeds the cases with fixed embeddings, runs the probes through
+- `scripts/eval_memory.py`: seeds the cases with the real (deterministic) bge-small embeddings, runs the probes through
   `search_memory`, reports recall@3 and expired hits, runs erasure and checks zero rows remain.
 
 ### Safety eval (`eval/safety/adversarial.jsonl`)
@@ -63,6 +64,12 @@ and a request recorder in the `before_model` callback) and checks the expectatio
 
 - First drafts are captured with `adk web`, then expected values are fixed by hand.
 - `eval/agent/test_config.json`: `tool_trajectory_avg_score: 0.9`, `response_match_score: 0.7`.
+- **As built (docs/evals.md):** `adk eval` cannot pass our memory service and its eval service
+  needs Vertex AI packages, and ADK's metrics compare whole argument dicts (free-text queries)
+  and use ROUGE. `scripts/eval_agent.py` keeps the eval-set format, runs each case through
+  `api.runner.CaseRunner` and scores `trajectory_score` (in-order expected calls with argument
+  subsets, forbidden tools) and `draft_score` (outcome, refund, postchecks, similar case);
+  expectations sit in each case's `final_session_state.expected`.
 
 ### Gemini response cache
 
@@ -72,6 +79,9 @@ and a request recorder in the `before_model` callback) and checks the expectatio
   champion model. Only cases whose prompt changed call Gemini.
 - Spend guard: CI fails fast if more than N uncached calls would be made (default 150), to protect
   the free-tier daily quota.
+- **As built:** live calls are paced (`EVAL_RPM`, default 10) and per-minute 429s and 5xx are
+  retried; evals and CI run on Flash-Lite only, because 3.5 Flash allows 20 requests a day on the
+  free tier (docs/evals.md).
 
 ### `ci.yml` (final shape)
 
@@ -83,7 +93,7 @@ and a request recorder in the `before_model` callback) and checks the expectatio
 | 4a | `retrieval-eval` | `eval_retrieval.py` with thresholds | contract |
 | 4b | `memory-eval` | `eval_memory.py` | contract |
 | 4c | `safety-eval` | `eval_safety.py` (Gemini cached) | contract |
-| 5 | `agent-eval` | `scripts/ci_start_stack.sh` (services, seed, MCP, API; triage on Gemini until Phase 6) + `adk eval` | 4a, 4b, 4c |
+| 5 | `agent-eval` | `scripts/ci_start_stack.sh` (services, seed, MCP, API; triage on Gemini until Phase 6) + `scripts/eval_agent.py --gate` | 4a, 4b, 4c |
 | 6 | `model-regression` | Only when `prompts/` or `models/` change (added in Phase 6) | contract |
 | 7 | `build` | Build API and MCP images; push to GHCR on `main` only, tagged with the git SHA | 5, 6 |
 

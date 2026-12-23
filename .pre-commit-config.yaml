@@ -37,3 +37,8 @@ repos:
         entry: uv run mypy src
         pass_filenames: false
         types: [python]
+      - id: sqlfluff-migrations
+        name: sqlfluff (SQL in migrations)
+        language: system
+        entry: uv run python scripts/lint_migrations.py
+        files: ^migrations/versions/.*\.py$

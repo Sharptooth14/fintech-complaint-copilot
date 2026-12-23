@@ -6,6 +6,7 @@ between Gemini, llama.cpp and Magnitude without code changes.
 
 from datetime import UTC, datetime
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -58,6 +59,13 @@ class Settings(BaseSettings):
     # Guardrails
     max_tool_calls: int = Field(default=6, ge=1)
     case_timeout_s: int = Field(default=60, ge=1)
+
+    # Evals: Gemini response cache (evals/llm_cache.py); unset = no cache, every call is live.
+    eval_cache_dir: Path | None = None
+    # Spend guard: a process stops after this many uncached Gemini calls (free-tier quota).
+    eval_max_uncached: int = Field(default=150, ge=0)
+    # Live Gemini calls per minute in eval mode (free-tier per-minute limits; 0 = no pacing).
+    eval_rpm: int = Field(default=10, ge=0)
 
 
 @lru_cache

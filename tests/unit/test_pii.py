@@ -50,6 +50,10 @@ def test_each_kind_is_found(text: str, kind: str, value: str) -> None:
         "the dispute DSP-900001 was opened on 2026-12-10 at 09:12",
         "Reg E 1005.11(c)(1) gives 10 business days; Reg Z 1026.13 gives 60 days",
         "call the CFPB at 1-855-411-2372",
+        # Drafts drop the country code (CI safety run S05): every form is the same public number.
+        "or by calling 855-411-2372.",
+        "or by calling (855) 411-2372.",
+        "CFPB: +1 855 411 2372",
         "version v1234567890 of the app",
     ],
 )
@@ -127,3 +131,7 @@ def test_chunk_ids_and_urls_never_match() -> None:
     text = json.dumps({"results": [{"chunk_id": i, "source_url": f"https://x/{i}"} for i in ids]})
     assert find_pii(text) == []
     assert find_pii("see https://example.com/case/5551234567 and doc:0123456789") == []
+
+
+def test_a_number_next_to_the_public_one_is_still_pii() -> None:
+    assert [m.kind for m in find_pii("call 855-411-2373")] == ["PHONE"]

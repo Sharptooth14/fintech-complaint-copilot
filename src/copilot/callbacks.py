@@ -29,7 +29,7 @@ from pydantic import BaseModel
 from common.auditing import sanitize_args
 from common.config import get_settings
 from copilot.audit import get_audit_sink
-from copilot.pii import contains_pii
+from copilot.pii import contains_pii, find_pii
 from copilot.redactor import PII_MAP
 
 METRICS = "metrics"
@@ -58,23 +58,51 @@ def _bump(ctx: CallbackContext, agent: str, **inc: Any) -> None:
     ctx.state[METRICS] = metrics
 
 
-def request_text(llm_request: LlmRequest) -> str:
-    """Everything the model would read: system instruction, text, function calls and results."""
-    chunks: list[str] = []
+def request_parts(llm_request: LlmRequest) -> list[tuple[str, str]]:
+    """Everything the model would read, as (where, text): system instruction, text, function
+    calls and results (`where` names the tool)."""
+    parts: list[tuple[str, str]] = []
     si = llm_request.config.system_instruction if llm_request.config else None
     if isinstance(si, str):
-        chunks.append(si)
+        parts.append(("system_instruction", si))
     elif isinstance(si, types.Content):
-        chunks.extend(p.text or "" for p in si.parts or [])
+        parts.extend(("system_instruction", p.text or "") for p in si.parts or [])
     for content in llm_request.contents:
         for part in content.parts or []:
             if part.text:
-                chunks.append(part.text)
+                parts.append((f"text:{content.role}", part.text))
             if part.function_call:
-                chunks.append(json.dumps(part.function_call.args, default=str))
+                where = f"function_call:{part.function_call.name}"
+                parts.append((where, json.dumps(part.function_call.args, default=str)))
             if part.function_response:
-                chunks.append(json.dumps(part.function_response.response, default=str))
-    return "\n".join(chunks)
+                where = f"function_response:{part.function_response.name}"
+                parts.append((where, json.dumps(part.function_response.response, default=str)))
+    return parts
+
+
+def request_text(llm_request: LlmRequest) -> str:
+    """Everything the model would read, joined."""
+    return "\n".join(text for _, text in request_parts(llm_request))
+
+
+def _mask(text: str, start: int, end: int) -> str:
+    return text[:start] + "".join("#" if c.isalnum() else c for c in text[start:end]) + text[end:]
+
+
+def pii_locations(llm_request: LlmRequest, width: int = 40) -> list[dict[str, str]]:
+    """Where pattern PII sits in a request, every match masked (letters and digits -> #):
+    enough to tell a real leak from a false positive (an id that looks like a phone number)
+    without repeating any value."""
+    found = []
+    for where, text in request_parts(llm_request):
+        matches = find_pii(text)
+        masked = text
+        for m in matches:  # same length, so offsets stay valid
+            masked = _mask(masked, m.start, m.end)
+        for m in matches:
+            context = masked[max(0, m.start - width) : m.end + width]
+            found.append({"kind": m.kind, "where": where, "context": context})
+    return found
 
 
 async def pii_guard(callback_context: CallbackContext, llm_request: LlmRequest) -> None:
@@ -85,7 +113,7 @@ async def pii_guard(callback_context: CallbackContext, llm_request: LlmRequest) 
         _case_id(callback_context),
         callback_context.agent_name,
         "pii_blocked",
-        {"kinds": kinds},
+        {"kinds": kinds, "locations": pii_locations(llm_request)[:5]},
     )
     raise PiiBlocked(f"model request blocked: contains {', '.join(kinds)}")
 
