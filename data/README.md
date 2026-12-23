@@ -1,7 +1,7 @@
 # Data (Phase 6 fine-tuning)
 
 Raw, interim and processed files are gitignored; only the label maps are committed. The built
-dataset is published to the private HF dataset repo `Sharptooth14/complaint-triage-data` (P6.8).
+dataset is published to the private HF dataset repo `Sharptooth/complaint-triage-data` (P6.8).
 
 ## Source
 

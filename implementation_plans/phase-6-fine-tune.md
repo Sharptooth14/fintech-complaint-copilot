@@ -37,7 +37,7 @@ schema). Data prep (P6.1–P6.8) can start right after Phase 1.
 8. **Splits**: 6,000 / 600 / 600, stratified by product (and issue where possible), seed 42.
 9. **Format**: chat JSONL — system (triage instruction), user (complaint), assistant (JSON only,
    with keys in a fixed order).
-10. **Publish**: push to the private HF dataset repo `Sharptooth14/complaint-triage-data`; record
+10. **Publish**: push to the private HF dataset repo `Sharptooth/complaint-triage-data`; record
     the commit sha in `data/README.md` and in every MLflow run.
 
 ### Baselines (all on the same 600 test examples)
@@ -77,7 +77,7 @@ confused issue pairs.
 
 1. Save the LoRA adapter, push it to a private HF repo.
 2. Merge and export GGUF Q4_K_M (Unsloth GGUF export); push it to the public HF repo
-   `Sharptooth14/complaint-triage-qwen3.5-4b-gguf` with a model card (data, labels, metrics,
+   `Sharptooth/complaint-triage-qwen3.5-4b-gguf` with a model card (data, labels, metrics,
    limits, silver-label caveat).
 3. `scripts/import_colab_runs.py`: replay params, metrics and artifacts from the zipped `mlruns`
    into the local server with `source=colab`.

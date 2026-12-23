@@ -30,7 +30,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 ## Waiting on the user
 
 - [x] Add `GOOGLE_API_KEY` to the local `.env` — done 2026-12-21
-- [ ] Confirm the HF namespace (cached login is `Sharptooth`, the plan says `Sharptooth14`) and OK the private dataset push (P6.8)
+- [x] HF namespace: `Sharptooth` (user decision 2026-12-23); dataset pushed private (P6.8)
 - [ ] Hand-check 100 urgency labels: `make review-urgency` (P6.5), after labelling finishes
 - [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
 - [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
