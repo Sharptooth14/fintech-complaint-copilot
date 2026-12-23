@@ -176,9 +176,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    parser.add_argument("--mode", choices=["hybrid", "dense", "sparse"], default="hybrid")
-    parser.add_argument("--prefetch", type=int, default=30, help="prefetch limit per retriever")
-    parser.add_argument("--rrf-k", type=int, default=2, help="RRF constant k (hybrid only)")
+    # Defaults are the MCP server's own settings, so the gate tests what production runs.
+    s = get_settings()
+    parser.add_argument("--mode", choices=["hybrid", "dense", "sparse"], default=s.retrieval_mode)
+    parser.add_argument(
+        "--prefetch",
+        type=int,
+        default=s.retrieval_prefetch_limit,
+        help="prefetch limit per retriever (default: RETRIEVAL_PREFETCH_LIMIT)",
+    )
+    parser.add_argument(
+        "--rrf-k",
+        type=int,
+        default=s.retrieval_rrf_k,
+        help="RRF constant k (default: RETRIEVAL_RRF_K)",
+    )
     parser.add_argument("--no-product-filter", action="store_true")
     parser.add_argument("--collection", default="policies")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
