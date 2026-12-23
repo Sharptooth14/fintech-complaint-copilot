@@ -242,7 +242,10 @@ jobs:
           restore-keys: gemini-agent-
       - run: uv sync --frozen
       - run: scripts/ci_start_stack.sh
+      # A cold run (empty cache) needs about 155 calls; the shared guard of 150 stopped one.
       - run: uv run python scripts/eval_agent.py --gate --parallelism 2
+        env:
+          EVAL_MAX_UNCACHED: "250"
       - uses: actions/cache/save@v4
         if: always()
         with:
