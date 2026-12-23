@@ -1,0 +1,55 @@
+cfpb_product,cfpb_sub_product,product,sub_product
+Checking or savings account,Checking account,checking_savings,checking_account
+Checking or savings account,Savings account,checking_savings,savings_account
+Checking or savings account,CD (Certificate of Deposit),checking_savings,certificate_of_deposit
+Checking or savings account,Other banking product or service,checking_savings,other_banking_product
+Checking or savings account,,checking_savings,other
+Credit card,General-purpose credit card or charge card,credit_card,general_purpose_card
+Credit card,Store credit card,credit_card,store_card
+Credit card or prepaid card,General-purpose credit card or charge card,credit_card,general_purpose_card
+Credit card or prepaid card,Store credit card,credit_card,store_card
+Credit reporting or other personal consumer reports,Credit reporting,credit_reporting,credit_report
+Credit reporting or other personal consumer reports,Other personal consumer report,credit_reporting,other_consumer_report
+"Credit reporting, credit repair services, or other personal consumer reports",Credit reporting,credit_reporting,credit_report
+"Credit reporting, credit repair services, or other personal consumer reports",Other personal consumer report,credit_reporting,other_consumer_report
+"Credit reporting, credit repair services, or other personal consumer reports",Credit repair services,credit_reporting,other
+Debt collection,Auto debt,debt_collection,auto_debt
+Debt collection,Credit card debt,debt_collection,credit_card_debt
+Debt collection,Federal student loan debt,debt_collection,student_loan_debt
+Debt collection,Private student loan debt,debt_collection,student_loan_debt
+Debt collection,I do not know,debt_collection,unknown_debt
+Debt collection,Medical debt,debt_collection,medical_debt
+Debt collection,Mortgage debt,debt_collection,mortgage_debt
+Debt collection,Other debt,debt_collection,other
+Debt collection,Payday loan debt,debt_collection,payday_loan_debt
+Debt collection,Rental debt,debt_collection,rental_debt
+Debt collection,Telecommunications debt,debt_collection,telecommunications_debt
+"Money transfer, virtual currency, or money service",Domestic (US) money transfer,money_transfer,domestic_transfer
+"Money transfer, virtual currency, or money service",International money transfer,money_transfer,international_transfer
+"Money transfer, virtual currency, or money service",Mobile or digital wallet,money_transfer,mobile_wallet
+"Money transfer, virtual currency, or money service",Virtual currency,money_transfer,virtual_currency
+"Money transfer, virtual currency, or money service",Check cashing service,money_transfer,check_cashing
+"Money transfer, virtual currency, or money service",Foreign currency exchange,money_transfer,foreign_currency_exchange
+"Money transfer, virtual currency, or money service",Money order,money_transfer,money_order_or_cashiers_check
+"Money transfer, virtual currency, or money service","Money order, traveler's check or cashier's check",money_transfer,money_order_or_cashiers_check
+"Money transfer, virtual currency, or money service",Traveler's check or cashier's check,money_transfer,money_order_or_cashiers_check
+"Money transfer, virtual currency, or money service",Debt settlement,money_transfer,other
+"Money transfer, virtual currency, or money service",Refund anticipation check,money_transfer,other
+Vehicle loan or lease,Loan,consumer_loan,auto_loan
+Vehicle loan or lease,Lease,consumer_loan,auto_lease
+Vehicle loan or lease,Title loan,consumer_loan,title_loan
+Student loan,Federal student loan servicing,consumer_loan,federal_student_loan
+Student loan,Private student loan,consumer_loan,private_student_loan
+"Payday loan, title loan, or personal loan",Installment loan,consumer_loan,installment_loan
+"Payday loan, title loan, or personal loan",Payday loan,consumer_loan,payday_loan
+"Payday loan, title loan, or personal loan",Personal line of credit,consumer_loan,personal_line_of_credit
+"Payday loan, title loan, or personal loan",Title loan,consumer_loan,title_loan
+"Payday loan, title loan, or personal loan",Pawn loan,consumer_loan,other
+"Payday loan, title loan, personal loan, or advance loan",Installment loan,consumer_loan,installment_loan
+"Payday loan, title loan, personal loan, or advance loan",Payday loan,consumer_loan,payday_loan
+"Payday loan, title loan, personal loan, or advance loan",Personal line of credit,consumer_loan,personal_line_of_credit
+"Payday loan, title loan, personal loan, or advance loan",Title loan,consumer_loan,title_loan
+"Payday loan, title loan, personal loan, or advance loan",Pawn loan,consumer_loan,other
+"Payday loan, title loan, personal loan, or advance loan",Earned wage access,consumer_loan,other
+"Payday loan, title loan, personal loan, or advance loan",Other advances of future income,consumer_loan,other
+"Payday loan, title loan, personal loan, or advance loan",Tax refund anticipation loan or check,consumer_loan,other

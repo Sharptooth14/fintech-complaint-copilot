@@ -30,7 +30,7 @@ from pydantic import ValidationError
 
 from copilot.audit import AuditUnavailable
 from copilot.callbacks import PiiBlocked, end_step, pii_guard, record_model_call, start_step
-from copilot.prompts import load
+from copilot.prompts import complaint_block, load
 from copilot.redactor import COMPLAINT_REDACTED
 from copilot.schemas import TriageResult, triage_json_schema
 
@@ -74,11 +74,7 @@ def _schema_config(model: BaseLlm) -> dict[str, object]:
 
 
 def build_request(model: BaseLlm, complaint: str, retry: tuple[str, str] | None) -> LlmRequest:
-    contents = [
-        types.Content(
-            role="user", parts=[types.Part(text=f"<complaint>\n{complaint}\n</complaint>")]
-        )
-    ]
+    contents = [types.Content(role="user", parts=[types.Part(text=complaint_block(complaint))])]
     if retry is not None:
         previous, error = retry
         contents += [
