@@ -14,12 +14,12 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 2: MCP server** — 17/17 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 5: Evals and full CI** — 9/11 tasks *(in progress)*
+- [ ] **Phase 5: Evals and full CI** — 10/11 tasks *(in progress)*
 - [ ] **Phase 6: Fine-tune** — 0/20 tasks
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 80 / 122 tasks done (5 of 9 phases).**
+**Overall: 81 / 122 tasks done (5 of 9 phases).**
 
 ## Current focus
 
@@ -147,7 +147,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P5.6** Gemini response cache + spend guard — 2026-12-21 · `dc2f2be` · `src/evals/llm_cache.py`; second run of the same cases: 12 hits, 0 API calls, 1.5 s; pacing (`EVAL_RPM`) and per-minute 429 / 5xx retries added
 - [x] **P5.7** `scripts/ci_start_stack.sh` — 2026-12-23 · PR #1 · 24–30 s in CI ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)), 32 s locally (35 s with `--with-api`); `--stop` verified
 - [x] **P5.8** `ci.yml` jobs 3–7 (without `model-regression`) — 2026-12-23 · PR #1 · all 9 jobs green ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)). First cold agent-eval: 150 live calls, 16.5 min; cached: 1.2 min. Agent eval guard raised to 250 in CI (a cold run needs ~155)
-- [ ] **P5.9** `GOOGLE_API_KEY` secret (user) and branch protection (user) *(secret added 2026-12-23; branch protection open)*
+- [x] **P5.9** `GOOGLE_API_KEY` secret (user) and branch protection (user) — 2026-12-23 · ruleset `main` (PR required, 9 required checks, up to date, no force push or deletion). Checked with PR #2 (RRF k 2 → 60, unit tests pass): `retrieval-eval` failed at R@5 0.839 / MRR@10 0.829 < 0.84 and the merge was blocked; PR closed, branch deleted. Found on the way: the retrieval eval hardcoded its own defaults, so a config regression would have passed; it now reads the MCP server's settings
 - [x] **P5.10** `eval/baselines.json` and thresholds set from the first full run — 2026-12-21 · `dc2f2be` · `--gate` reads it (retrieval 0.84/0.84, memory 0.97, agent 0.96/0.93); unit test keeps `test_config.json` in step
 - [x] **P5.11** Pre-commit check in CI (`pre-commit run --all-files`) and `sqlfluff` for migrations — 2026-12-23 · PR #1 · lint job green in CI ([run 51386097478](https://github.com/Sharptooth14/fintech-complaint-copilot/actions/runs/51386097478)); `scripts/lint_migrations.py` parses `op.execute` SQL as PostgreSQL
 
