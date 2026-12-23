@@ -45,7 +45,7 @@ class Settings(BaseSettings):
     mcp_allowed_hosts: list[str] = ["localhost:*", "127.0.0.1:*", "[::1]:*", "mcp:*"]
     retrieval_mode: Literal["hybrid", "dense", "sparse"] = "hybrid"
     retrieval_prefetch_limit: int = Field(default=30, ge=1, le=200)
-    retrieval_rrf_k: int = Field(default=2, ge=1)
+    retrieval_rrf_k: int = Field(default=60, ge=1)  # REGRESSION CHECK (P5.9): do not merge
     mlflow_tracking_uri: str = "http://localhost:5000"
 
     # Synthetic data is generated relative to a fixed date so every seed run is identical;
