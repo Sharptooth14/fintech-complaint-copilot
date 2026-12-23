@@ -44,12 +44,18 @@ _ADDRESS = re.compile(
 )
 
 
-# Public institutional numbers that appear in the policy corpus (CFPB phone in Reg E).
-PUBLIC_NUMBERS = frozenset({"18554112372"})
+# Public institutional numbers that appear in the policy corpus (CFPB phone in Reg E), as
+# national digits: drafts quote it as 1-855-411-2372, (855) 411-2372 or 855-411-2372.
+PUBLIC_NUMBERS = frozenset({"8554112372"})
 
 
 def _digits(s: str) -> str:
     return re.sub(r"\D", "", s)
+
+
+def _national(digits: str) -> str:
+    """US numbers without the +1 country code, so every written form compares equal."""
+    return digits[1:] if len(digits) == 11 and digits.startswith("1") else digits
 
 
 def luhn_ok(number: str) -> bool:
@@ -98,7 +104,7 @@ def _candidates(text: str) -> Iterator[PiiMatch]:
     for kind, pattern, check in _RULES:
         for m in pattern.finditer(text):
             value = m.group(1)
-            if check(value) and _digits(value) not in PUBLIC_NUMBERS:
+            if check(value) and _national(_digits(value)) not in PUBLIC_NUMBERS:
                 yield PiiMatch(kind, m.start(1), m.end(1), value)
 
 
