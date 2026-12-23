@@ -15,16 +15,17 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 4/20 tasks *(in progress, branch `phase-6-fine-tune`)*
+- [ ] **Phase 6: Fine-tune** — 5/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 86 / 122 tasks done (6 of 9 phases).**
+**Overall: 87 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 6 data prep on `phase-6-fine-tune`. Silver urgency labelling running (Gemini
-  Flash-Lite, ~215 requests, resumable); then `build`, hand-check, HF push, Gemini baseline.
+- **Now:** Phase 6 data prep on `phase-6-fine-tune`. Silver urgency labelling paused at 2,300 / 4,327
+  (cache in `data/interim/urgency_cache.jsonl`); resume with `make label-urgency`, then
+  `make sft-build`, hand-check, private HF push to `Sharptooth/complaint-triage-data`, Gemini baseline.
 - **Next:** Colab run of `notebooks/finetune_triage.ipynb` once the dataset is on HF.
 
 ## Waiting on the user
@@ -156,12 +157,12 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.1** `scripts/download_cfpb.py` to `data/raw/` — 2026-12-23 · `87fc049` · CFPB no longer publishes narratives (bulk CSV and API lack the field); reads the HF mirror `davidheineman/consumer-finance-complaints-large` @ `44cfa17` (snapshot 2025-01-02); 1,505,119 narratives 2022-01-02 → 2025-01-02
 - [x] **P6.2** Product, sub-product and issue label maps — 2026-12-23 · `87fc049` · prepaid, mortgage, debt management dropped; 29 issue labels + `other` (≥ 3% within product, CFPB duplicates merged) instead of a raw top 25 (80% credit reporting)
 - [x] **P6.3** Regulation mapping table — 2026-12-23 · `87fc049` · FCRA for report issues on any product
-- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching *(in progress: rules mark 39.9% high; Gemini run under way)*
+- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching *(in progress: rules mark 2,873 / 7,200 high; Gemini labelled 2,300 of the other 4,327, paused 2026-12-23; `make label-urgency` resumes, ~102 requests left)*
 - [ ] **P6.5** Hand-check 100 urgency labels; agreement report
 - [x] **P6.6** customer_id injection — 2026-12-23 · `87fc049` · exactly 20.0% per split; unit tested
 - [ ] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL *(select done: 6,000/600/600, peak RSS 1.8 GB; build waits for urgency)*
 - [ ] **P6.8** Push to the HF dataset repo (user provides `HF_TOKEN`)
-- [ ] **P6.9** TF-IDF baseline *(run: product macro-F1 0.781, issue 0.423; MLflow log pending, stack down)*
+- [x] **P6.9** TF-IDF baseline — 2026-12-23 · `87fc049` · product macro-F1 0.781, issue 0.423 (600 test); MLflow `triage-finetune` run `1a595f6c`
 - [ ] **P6.10** Gemini Flash zero-shot baseline (cached)
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals
 - [ ] **P6.12** Notebook: QLoRA training with Drive checkpoints and resume
