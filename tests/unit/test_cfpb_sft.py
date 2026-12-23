@@ -89,7 +89,7 @@ def test_chat_example_matches_runtime_format() -> None:
     )
     ex = chat_example(TEXT, label, split="train")
     system, user, assistant = ex["messages"]
-    assert system == {"role": "system", "content": load("triage")}
+    assert system == {"role": "system", "content": load("triage_ft")}
     assert user["content"] == f"<complaint>\n{TEXT}\n</complaint>"
     assert list(json.loads(assistant["content"])) == list(TriageResult.model_fields)
     assert json.loads(assistant["content"])["customer_id"] is None

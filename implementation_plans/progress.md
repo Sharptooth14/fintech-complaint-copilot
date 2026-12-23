@@ -15,22 +15,23 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 0/20 tasks
+- [ ] **Phase 6: Fine-tune** — 4/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 82 / 122 tasks done (6 of 9 phases).**
+**Overall: 86 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Done:** Phase 5: evals and full CI (PR #1, all 9 checks required on `main`).
-- **Next:** Phase 6: fine-tune. Start data prep (CFPB download and silver urgency labels) early,
-  because of Gemini rate limits.
+- **Now:** Phase 6 data prep on `phase-6-fine-tune`. Silver urgency labelling running (Gemini
+  Flash-Lite, ~215 requests, resumable); then `build`, hand-check, HF push, Gemini baseline.
+- **Next:** Colab run of `notebooks/finetune_triage.ipynb` once the dataset is on HF.
 
 ## Waiting on the user
 
 - [x] Add `GOOGLE_API_KEY` to the local `.env` — done 2026-12-21
-- [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
+- [ ] Confirm the HF namespace (cached login is `Sharptooth`, the plan says `Sharptooth14`) and OK the private dataset push (P6.8)
+- [ ] Hand-check 100 urgency labels: `make review-urgency` (P6.5), after labelling finishes
 - [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
 - [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5): `eval/safety/adversarial.jsonl`, `eval/agent/copilot.evalset.json`
@@ -40,7 +41,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 ## Open questions
 
 - [x] **Q1** Gemini model ids and free-tier limits — P4.2: 2.5 Flash/Flash-Lite are 404 for new users; **`gemini-3.5-flash` with a `gemini-3.5-flash-lite` fallback** (user decision), Flash-Lite for bulk and triage. Quotas are not exposed by the API (AI Studio rate-limit page)
-- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth export and the 4B 4-bit checkpoint id still open (P6.11)*
+- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth: no pre-quantized `bnb-4bit` repo for the 4B; the notebook loads `unsloth/Qwen3.5-4B` @ `3764fa3` with `load_in_4bit=True` via `FastModel` (Qwen3.5 is a multimodal hybrid: 3 of 4 layers linear attention, so LoRA modules are picked by Unsloth flags). GGUF export still to verify in Colab (P6.14)*
 - [x] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — `http://127.0.0.1:10100/inference/v1`; `response_format` json_schema accepted (CLI 0.3.47, 2026-12-21). Moot: llama.cpp ships
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
@@ -152,15 +153,15 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 6: Fine-tune ([plan](phase-6-fine-tune.md))
 
-- [ ] **P6.1** `scripts/download_cfpb.py` to `data/raw/`
-- [ ] **P6.2** Product, sub-product and issue label maps
-- [ ] **P6.3** Regulation mapping table
-- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching
+- [x] **P6.1** `scripts/download_cfpb.py` to `data/raw/` — 2026-12-23 · `87fc049` · CFPB no longer publishes narratives (bulk CSV and API lack the field); reads the HF mirror `davidheineman/consumer-finance-complaints-large` @ `44cfa17` (snapshot 2025-01-02); 1,505,119 narratives 2022-01-02 → 2025-01-02
+- [x] **P6.2** Product, sub-product and issue label maps — 2026-12-23 · `87fc049` · prepaid, mortgage, debt management dropped; 29 issue labels + `other` (≥ 3% within product, CFPB duplicates merged) instead of a raw top 25 (80% credit reporting)
+- [x] **P6.3** Regulation mapping table — 2026-12-23 · `87fc049` · FCRA for report issues on any product
+- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching *(in progress: rules mark 39.9% high; Gemini run under way)*
 - [ ] **P6.5** Hand-check 100 urgency labels; agreement report
-- [ ] **P6.6** customer_id injection
-- [ ] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL
+- [x] **P6.6** customer_id injection — 2026-12-23 · `87fc049` · exactly 20.0% per split; unit tested
+- [ ] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL *(select done: 6,000/600/600, peak RSS 1.8 GB; build waits for urgency)*
 - [ ] **P6.8** Push to the HF dataset repo (user provides `HF_TOKEN`)
-- [ ] **P6.9** TF-IDF baseline
+- [ ] **P6.9** TF-IDF baseline *(run: product macro-F1 0.781, issue 0.423; MLflow log pending, stack down)*
 - [ ] **P6.10** Gemini Flash zero-shot baseline (cached)
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals
 - [ ] **P6.12** Notebook: QLoRA training with Drive checkpoints and resume
@@ -222,6 +223,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Case latency through the API (5 planted) | 13–39 s, median about 17 s (Flash overloaded, Flash-Lite fallback) | `scripts/run_planted.py`, P4.18 |
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
 | Triage latency (fine-tuned GGUF) | — | P6.16 |
+| TF-IDF + logreg (600 test) | product macro-F1 0.781 · issue macro-F1 0.423 | `scripts/baseline_tfidf.py`, P6.9 |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
 | Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
 | Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
@@ -247,5 +249,6 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | Phase 5 started on branch `phase-5-evals`. Plan changes (docs/evals.md): agent eval runs the ADK eval set through `CaseRunner` with own scoring (`trajectory_score`, `draft_score`) instead of `adk eval`; evals and CI pinned to Gemini 3.5 Flash-Lite (3.5 Flash free tier is 20 requests/day); eval cache gained pacing and retries; thresholds live in `eval/baselines.json` |
 | 2026-12-23 | Phase 5 closed: safety and agent eval sets approved by the user (P5.3, P5.5); PR #1 merged to `main` with a merge commit (keeps the commit ids this file cites) |
 | 2026-12-23 | PR #1 CI green (all 9 jobs). Fixes on the way: CFPB number counted as PII when written without the leading 1 (allowlist now compares national form); PII blocks record where they matched, value masked; S05 reply may restate the fake policy name (refund cap and citations still checked, user decision); agent-eval spend guard 250 in CI. main fast-forwarded to `triage-qwen3.5-4b` first |
+| 2026-12-23 | Phase 6 started on `phase-6-fine-tune`. Plan changes: CFPB narratives come from a pinned HF mirror (CFPB stopped publishing them); narrative cap 600 Qwen tokens and max sequence 1,536 (the 700 / 1,024 pair did not fit the prompt); `prompts/triage.md` lists the label vocabulary (base and Gemini baselines need it); the fine-tuned model uses a short prompt `prompts/triage_ft.md` (the full one is 770 tokens, ~75% of each example); CFPB tags not used for urgency (form metadata, not text). The first `select` run was OOM-killed at 11 GB and hung WSL; rewritten to stream (1.8 GB) |
 | 2026-12-23 | P5.4: safety eval 15/15. Fixes found by it: drafter regenerates once on a schema-invalid draft (ADK raised on `output_key` and failed the case); eval cache stores before yielding. Triage misfiled a duplicate card charge as `checking_savings` under the fake-policy text (S05); investigator recovered from the records |
 | 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |

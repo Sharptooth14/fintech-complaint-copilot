@@ -6,8 +6,8 @@ applies the same rules:
 - `rule_urgency`: the "high" urgency rules (keywords and CFPB issues). Complaints the
   rules do not mark go to Gemini for a silver label.
 - `inject_customer_id`: puts a `CUST-######` sentence at a sentence boundary (P6.6).
-- `chat_example`: the chat-format record. The system prompt and user wrapper are the ones triage
-  uses at run time (`prompts/triage.md`, `complaint_block`), so training and serving match.
+- `chat_example`: the chat-format record: the short fine-tune prompt (`prompts/triage_ft.md`,
+  used at run time with the fine-tuned model) and the run-time user wrapper (`complaint_block`).
 """
 
 from __future__ import annotations
@@ -191,10 +191,16 @@ def label_json(label: TriageResult) -> str:
     return json.dumps(label.model_dump(mode="json"), ensure_ascii=False)
 
 
+# The fine-tuned model is trained (and served) with a short system prompt: the label vocabulary
+# is learned from the data, and the full prompt (`triage`, 770 tokens) would be ~75% of every
+# training example. Base models and Gemini are evaluated with the full prompt.
+SFT_PROMPT = "triage_ft"
+
+
 def chat_example(complaint: str, label: TriageResult, **meta: Any) -> dict[str, Any]:
     return {
         "messages": [
-            {"role": "system", "content": load("triage")},
+            {"role": "system", "content": load(SFT_PROMPT)},
             {"role": "user", "content": complaint_block(complaint)},
             {"role": "assistant", "content": label_json(label)},
         ],
