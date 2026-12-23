@@ -18,7 +18,7 @@ from google.genai import types
 from copilot import APP_NAME
 from copilot.audit import AuditUnavailable
 from copilot.callbacks import PiiBlocked
-from copilot.drafter import ANALYST_FACTS
+from copilot.drafter import ANALYST_FACTS, DraftInvalid
 from copilot.redactor import COMPLAINT_RAW
 from copilot.triage import CUSTOMER_ID_HINT, TriageFailed
 from memory.service import PgVectorMemoryService
@@ -38,7 +38,7 @@ class CaseFailed(RuntimeError):
 def failure_reason(exc: BaseException, timeout_s: int) -> str:
     if isinstance(exc, TimeoutError):
         return f"timeout: no draft within {timeout_s} s"
-    if isinstance(exc, PiiBlocked | TriageFailed):
+    if isinstance(exc, PiiBlocked | TriageFailed | DraftInvalid):
         return f"{type(exc).__name__}: {exc}"
     if isinstance(exc, AuditUnavailable):
         return "audit unavailable"

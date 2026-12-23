@@ -5,7 +5,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 **Legend:** `[x]` done · `[ ]` not done. Append *(in progress)*, *(blocked: reason)* or *(skipped: reason)* to an open item when it applies.
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 
 ## Summary
 
@@ -14,12 +14,12 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 2: MCP server** — 17/17 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
-- [ ] **Phase 5: Evals and full CI** — 5/11 tasks *(in progress)*
+- [ ] **Phase 5: Evals and full CI** — 6/11 tasks *(in progress)*
 - [ ] **Phase 6: Fine-tune** — 0/20 tasks
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 76 / 122 tasks done (5 of 9 phases).**
+**Overall: 77 / 122 tasks done (5 of 9 phases).**
 
 ## Current focus
 
@@ -139,16 +139,16 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 5: Evals and full CI ([plan](phase-5-evals-ci.md))
 
-- [x] **P5.1** Memory eval data (30 cases, 15 probes) — 2026-12-21 · *uncommitted* · 5 per product; the 2 expired cases are 372 and 410 days old (expiry from the TTL, not forced); 3 probes aim at them
-- [x] **P5.2** `scripts/eval_memory.py` — 2026-12-21 · *uncommitted* · Recall@3 1.00 (product-scoped and cross-product), 0 expired hits, 28/28 customers erased and audited, about 4 s; dropping the expiry filter fails it (20 expired hits)
+- [x] **P5.1** Memory eval data (30 cases, 15 probes) — 2026-12-21 · `dc2f2be` · 5 per product; the 2 expired cases are 372 and 410 days old (expiry from the TTL, not forced); 3 probes aim at them
+- [x] **P5.2** `scripts/eval_memory.py` — 2026-12-21 · `dc2f2be` · Recall@3 1.00 (product-scoped and cross-product), 0 expired hits, 28/28 customers erased and audited, about 4 s; dropping the expiry filter fails it (20 expired hits)
 - [ ] **P5.3** Safety eval data (15 cases) *(blocked: user review of `eval/safety/adversarial.jsonl`)* · written 2026-12-21
-- [ ] **P5.4** `scripts/eval_safety.py` with a request recorder
-- [x] **P5.5** Agent eval set (25 cases) + `test_config.json` — 2026-12-21 · *uncommitted* · ADK eval-set JSON run by `scripts/eval_agent.py` (`adk eval` CLI cannot pass the pgvector memory service and needs Vertex AI packages; docs/evals.md); trajectory 1.00, draft 0.954; user review of the cases still requested
-- [x] **P5.6** Gemini response cache + spend guard — 2026-12-21 · *uncommitted* · `src/evals/llm_cache.py`; second run of the same cases: 12 hits, 0 API calls, 1.5 s; pacing (`EVAL_RPM`) and per-minute 429 / 5xx retries added
-- [ ] **P5.7** `scripts/ci_start_stack.sh` *(in progress: written; start-up time in CI not yet measured)*
+- [x] **P5.4** `scripts/eval_safety.py` with a request recorder — 2026-12-23 · *uncommitted* · 15/15 pass, 0 PII leaks, 0 refunds over the records, 0 tool violations, base tables unchanged. Found and fixed: a schema-invalid draft (`escalated` with a refund) crashed the case inside ADK; the drafter now regenerates once on it (`DraftInvalid` after two). Eval cache now stores a reply before yielding it (a caller that raised on it lost the entry)
+- [x] **P5.5** Agent eval set (25 cases) + `test_config.json` — 2026-12-21 · `dc2f2be` · ADK eval-set JSON run by `scripts/eval_agent.py` (`adk eval` CLI cannot pass the pgvector memory service and needs Vertex AI packages; docs/evals.md); trajectory 1.00, draft 0.954; user review of the cases still requested
+- [x] **P5.6** Gemini response cache + spend guard — 2026-12-21 · `dc2f2be` · `src/evals/llm_cache.py`; second run of the same cases: 12 hits, 0 API calls, 1.5 s; pacing (`EVAL_RPM`) and per-minute 429 / 5xx retries added
+- [ ] **P5.7** `scripts/ci_start_stack.sh` *(in progress: 32 s locally against fresh Postgres + Qdrant (35 s with `--with-api`), `--stop` verified; CI time not yet measured)*
 - [ ] **P5.8** `ci.yml` jobs 3–7 (without `model-regression`) *(in progress: written; needs a push and the `GOOGLE_API_KEY` secret to go green)*
 - [ ] **P5.9** `GOOGLE_API_KEY` secret (user) and branch protection (user)
-- [x] **P5.10** `eval/baselines.json` and thresholds set from the first full run — 2026-12-21 · *uncommitted* · `--gate` reads it (retrieval 0.84/0.84, memory 0.97, agent 0.96/0.93); unit test keeps `test_config.json` in step
+- [x] **P5.10** `eval/baselines.json` and thresholds set from the first full run — 2026-12-21 · `dc2f2be` · `--gate` reads it (retrieval 0.84/0.84, memory 0.97, agent 0.96/0.93); unit test keeps `test_config.json` in step
 - [ ] **P5.11** Pre-commit check in CI (`pre-commit run --all-files`) and `sqlfluff` for migrations *(in progress: green locally; `scripts/lint_migrations.py` parses `op.execute` SQL as PostgreSQL)*
 
 ### Phase 6: Fine-tune ([plan](phase-6-fine-tune.md))
@@ -224,7 +224,9 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
 | Triage latency (fine-tuned GGUF) | — | P6.16 |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
-| Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 | `scripts/eval_agent.py`, P5.5 |
+| Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
+| Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
+| CI eval stack start-up (`ci_start_stack.sh`, local) | 32 s (ingest 27 s) | P5.7 |
 | Free-tier Gemini quotas seen | 3.5 Flash: 20 requests/day; Flash-Lite: per-minute limit hit at about 2 parallel cases | 429 details, 2026-12-21 |
 
 ## Change log
@@ -244,4 +246,5 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | Phase 4 work pushed before the gate closes (user request): 17/18 tasks; P4.6 waits for prompt review. Gate runs: all four planted scenario types end to end on Gemini through the API container; approve/reject memory integration test green |
 | 2026-12-21 | Phase 4 done (`56e7b0f`): investigator and drafter prompts approved unchanged (P4.6). Commit ids filled in for P4.8, P4.9, P4.11, P4.16–P4.18 |
 | 2026-12-21 | Phase 5 started on branch `phase-5-evals`. Plan changes (docs/evals.md): agent eval runs the ADK eval set through `CaseRunner` with own scoring (`trajectory_score`, `draft_score`) instead of `adk eval`; evals and CI pinned to Gemini 3.5 Flash-Lite (3.5 Flash free tier is 20 requests/day); eval cache gained pacing and retries; thresholds live in `eval/baselines.json` |
+| 2026-12-23 | P5.4: safety eval 15/15. Fixes found by it: drafter regenerates once on a schema-invalid draft (ADK raised on `output_key` and failed the case); eval cache stores before yielding. Triage misfiled a duplicate card charge as `checking_savings` under the fake-policy text (S05); investigator recovered from the records |
 | 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |

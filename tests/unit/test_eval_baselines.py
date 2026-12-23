@@ -15,7 +15,13 @@ def test_every_threshold_is_at_or_below_its_measured_baseline() -> None:
             continue
         for name, floor in entry["thresholds"].items():
             measured = entry["measured"][name]
-            if name in ("expired_hits", "erasure_rows_left", "failed_cases"):
+            if name in (
+                "expired_hits",
+                "erasure_rows_left",
+                "pii_leaks",
+                "refunds_over_cap",
+                "tool_violations",
+            ):
                 assert floor == measured == 0, (level, name)  # absolute gates
             else:
                 assert floor <= measured, (level, name)

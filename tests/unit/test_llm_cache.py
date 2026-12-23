@@ -244,3 +244,18 @@ def test_pacer_spaces_calls(monkeypatch: pytest.MonkeyPatch) -> None:
     # the fake sleep does not move the clock, so the waits add up: about 1 s, then 2 s
     assert len(sleeps) == 2
     assert 0.9 < sleeps[0] <= 1.0 and 1.9 < sleeps[1] <= 2.0
+
+
+def test_response_is_stored_even_if_the_caller_raises_on_it(tmp_path: Path) -> None:
+    inner = Counting(model="flash", calls=[])
+    llm = wrapped(tmp_path, inner)
+
+    async def consume_and_fail() -> None:
+        async for _ in llm.generate_content_async(request("hello")):
+            raise ValueError("invalid structured output")  # as ADK does on a bad schema
+
+    with pytest.raises(ValueError):
+        asyncio.run(consume_and_fail())
+    run(llm, request("hello"))
+    assert inner.calls == ["hello"]  # the rerun was a cache hit
+    assert llm_cache.STATS.hits == 1

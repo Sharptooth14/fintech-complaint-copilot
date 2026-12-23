@@ -237,17 +237,20 @@ class EvalLlm(BaseLlm):
                 "(EVAL_MAX_UNCACHED)"
             )
         STATS.bump(self.model, "misses")
+        # Collect the whole reply and store it before yielding: if the caller raises on it (an
+        # invalid structured output, say), the generator is closed at the yield, and storing
+        # after the loop would lose the response and spend the call again on every rerun.
         responses: list[LlmResponse] = []
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             await PACER.wait(self.rpm)
+            responses = []
             try:
                 async for response in self.inner.generate_content_async(llm_request, stream):
                     responses.append(response)
-                    yield response
                 break
             except Exception as exc:
                 delay = retry_delay(exc, attempt)
-                if responses or delay is None or attempt == RATE_LIMIT_RETRIES:
+                if delay is None or attempt == RATE_LIMIT_RETRIES:
                     raise
                 log.warning("%s on %s; retrying in %.0f s", type(exc).__name__, self.model, delay)
                 STATS.bump(self.model, "retried")
@@ -255,3 +258,5 @@ class EvalLlm(BaseLlm):
         if cacheable(responses):
             cache.put(key, self.model, responses)
             STATS.bump(self.model, "stored")
+        for response in responses:
+            yield response

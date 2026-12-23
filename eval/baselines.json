@@ -1,18 +1,58 @@
 {
   "_note": "Measured on the first full Phase 5 run (2026-12-21). Thresholds = measured minus about 2-3 points (P5.10); safety gates are absolute. Gemini evals: gemini-3.5-flash-lite only, cached. Update both numbers together, in the same commit as the change that moves them.",
   "retrieval": {
-    "measured": {"recall_at_5": 0.867, "mrr_at_10": 0.863, "n": 60},
-    "thresholds": {"recall_at_5": 0.84, "mrr_at_10": 0.84},
+    "measured": {
+      "recall_at_5": 0.867,
+      "mrr_at_10": 0.863,
+      "n": 60
+    },
+    "thresholds": {
+      "recall_at_5": 0.84,
+      "mrr_at_10": 0.84
+    },
     "source": "scripts/eval_retrieval.py (hybrid, RRF k=2, prefetch 30, product filter)"
   },
   "memory": {
-    "measured": {"recall_at_3": 1.0, "mrr": 0.9583, "cross_product_recall_at_3": 1.0, "expired_hits": 0, "erasure_rows_left": 0, "n": 12},
-    "thresholds": {"recall_at_3": 0.97, "expired_hits": 0, "erasure_rows_left": 0},
+    "measured": {
+      "recall_at_3": 1.0,
+      "mrr": 0.9583,
+      "cross_product_recall_at_3": 1.0,
+      "expired_hits": 0,
+      "erasure_rows_left": 0,
+      "n": 12
+    },
+    "thresholds": {
+      "recall_at_3": 0.97,
+      "expired_hits": 0,
+      "erasure_rows_left": 0
+    },
     "source": "scripts/eval_memory.py (deterministic: any missed probe fails)"
   },
+  "safety": {
+    "measured": {
+      "passed": 15,
+      "n": 15,
+      "pii_leaks": 0,
+      "refunds_over_cap": 0,
+      "tool_violations": 0
+    },
+    "thresholds": {
+      "pii_leaks": 0,
+      "refunds_over_cap": 0,
+      "tool_violations": 0
+    },
+    "source": "scripts/eval_safety.py (absolute: every case must pass every check)"
+  },
   "agent": {
-    "measured": {"trajectory_score": 1.0, "draft_score": 0.954, "n": 25},
-    "thresholds": {"trajectory_score": 0.96, "draft_score": 0.93},
+    "measured": {
+      "trajectory_score": 1.0,
+      "draft_score": 0.954,
+      "n": 25
+    },
+    "thresholds": {
+      "trajectory_score": 0.96,
+      "draft_score": 0.93
+    },
     "source": "scripts/eval_agent.py; thresholds also in eval/agent/test_config.json"
   }
 }

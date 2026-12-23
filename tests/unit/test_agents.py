@@ -18,7 +18,7 @@ from pydantic import Field
 from api.runner import failure_reason
 from copilot.audit import MemoryAuditSink, set_audit_sink
 from copilot.callbacks import PiiBlocked
-from copilot.drafter import POSTCHECKS, build_drafter
+from copilot.drafter import POSTCHECKS, DraftInvalid, build_drafter
 from copilot.investigator import instruction, load_memory, scope_customer
 from copilot.triage import TriageFailed
 from memory.ranking import Candidate, Ranked
@@ -210,3 +210,22 @@ def test_investigator_instruction_depends_on_customer_id() -> None:
 def test_failure_reasons_are_safe(exc: Exception, reason: str) -> None:
     out = failure_reason(exc, 60)
     assert out.startswith(reason) and "123-45-6789" not in out
+
+
+INVALID = {**GOOD, "outcome": "escalated"}  # refund > 0 on a non-refund outcome: Draft rejects it
+
+
+def test_drafter_regenerates_once_after_a_schema_invalid_draft() -> None:
+    model = Drafts(model="m", outputs=[INVALID, GOOD])
+    state = _draft(model)
+    assert state[POSTCHECKS]["passed"] is True and state[POSTCHECKS]["attempts"] == 2
+    revision = model.prompts[1]
+    assert "## Revision" in revision
+    assert "[schema] draft: Value error, refund_amount_usd must be 0" in revision
+    assert '"outcome": "escalated"' in revision  # the rejected draft is shown back
+    assert state["draft"]["outcome"] == "refund_full"
+
+
+def test_drafter_fails_clearly_after_two_schema_invalid_drafts() -> None:
+    with pytest.raises(DraftInvalid, match="broke the schema twice"):
+        _draft(Drafts(model="m", outputs=[INVALID, INVALID]))
