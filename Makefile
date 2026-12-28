@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval eval-memory eval-safety eval-agent evals lint-sql stack-ci setup cfpb sft-select label-urgency review-urgency sft-build baseline-tfidf baseline-gemini
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval eval-memory eval-safety eval-agent evals lint-sql stack-ci setup cfpb sft-select label-urgency review-urgency sft-build baseline-tfidf baseline-gemini push-sft eval-gguf import-colab
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -116,3 +116,12 @@ baseline-tfidf:   ## TF-IDF + logistic regression baseline
 
 baseline-gemini:  ## Gemini zero-shot baseline on the test split (uses quota)
 	uv run python scripts/baseline_gemini.py --mlflow
+
+push-sft:         ## Push data/processed to the private HF dataset repo (HF_DATASET_REPO)
+	uv run python scripts/push_sft_data.py
+
+eval-gguf:        ## Eval the model on :8080 on the test split (NAME=..., PROMPT=ft|full)
+	uv run python scripts/eval_gguf.py --name $(NAME) --prompt $(or $(PROMPT),ft) --mlflow
+
+import-colab:     ## Replay a Colab mlruns zip into MLflow (ZIP=path)
+	uv run python scripts/import_colab_runs.py $(ZIP)
