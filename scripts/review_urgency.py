@@ -38,11 +38,11 @@ def sample() -> pd.DataFrame:
     for line in CACHE.read_text().splitlines():
         rec = json.loads(line)
         silver[int(rec["complaint_id"])] = rec["urgency"]
-    pairs = zip(df["rule_urgency"], df["complaint_id"], strict=True)
-    df["silver"] = [r or silver.get(int(c)) for r, c in pairs]
+    has_rule = df["rule_urgency"].notna()  # NaN, not None, where no rule fired
+    df["silver"] = df["rule_urgency"].where(has_rule, df["complaint_id"].astype(int).map(silver))
     if df["silver"].isna().any():
         raise SystemExit("Some examples have no silver label yet: finish label_urgency.py first")
-    df["source"] = ["rule" if r else "gemini" for r in df["rule_urgency"]]
+    df["source"] = has_rule.map({True: "rule", False: "gemini"})
     return df.sample(n=N, random_state=SEED)
 
 

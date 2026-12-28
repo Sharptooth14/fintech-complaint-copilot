@@ -1,7 +1,8 @@
 # Data (Phase 6 fine-tuning)
 
 Raw, interim and processed files are gitignored; only the label maps are committed. The built
-dataset is published to the private HF dataset repo `Sharptooth/complaint-triage-data` (P6.8).
+dataset is published to the private HF dataset repo `Sharptooth/complaint-triage-data` (P6.8),
+revision `a942636b39bcb0f2bdde1b6c08707d338257645d` (2026-12-28).
 
 ## Source
 
@@ -59,3 +60,15 @@ build_sft_data.py build       -> data/processed/{train,val,test}.jsonl, stats.js
   are **not** used: they come from the form, not the text, so the model could not learn them.
 - Everything else: Gemini 3.5 Flash-Lite, 20 complaints per request, the triage prompt's
   urgency definition (`scripts/label_urgency.py`).
+
+## Built dataset (2026-12-28, revision `a942636b`)
+
+| Split | Rows | Urgency high / medium / low | customer_id share |
+| --- | --- | --- | --- |
+| train | 6,000 | 3,537 / 1,288 / 1,175 | 20.0% |
+| validation | 600 | 372 / 123 / 105 | 20.0% |
+| test | 600 | 352 / 127 / 121 | 20.0% |
+
+Urgency sources: 2,873 rules, 4,327 Gemini 3.5 Flash-Lite. High is 59% of the data: CFPB
+complaints skew towards fraud, unauthorized charges and frozen funds, which the triage definition
+marks high. The hand check (P6.5) measures how far to trust it.

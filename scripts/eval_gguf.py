@@ -72,6 +72,15 @@ def body(system: str, user: str, model: str, grammar: bool) -> dict[str, Any]:
     return out
 
 
+def cpu_name() -> str:
+    cpuinfo = Path("/proc/cpuinfo")
+    if cpuinfo.exists():
+        for line in cpuinfo.read_text().splitlines():
+            if line.startswith("model name"):
+                return line.split(":", 1)[1].strip()
+    return platform.processor()
+
+
 def gpu_name() -> str:
     smi = shutil.which("nvidia-smi")
     if smi is None:
@@ -139,7 +148,7 @@ def main() -> None:
             "n": len(rows),
             "base_url": args.base_url,
         },
-        "tags": {"gguf": args.gguf, "gpu": gpu_name(), "cpu": platform.processor()},
+        "tags": {"gguf": args.gguf, "gpu": gpu_name(), "cpu": cpu_name()},
         "metrics": metrics,
         "top_confused_issues": confused_pairs(golds, preds, "issue"),
         "outputs": [{"id": r["id"], "output": o} for r, o in zip(rows, outputs, strict=True)],

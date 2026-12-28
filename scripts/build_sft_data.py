@@ -262,10 +262,10 @@ def load_urgency_labels() -> dict[int, str]:
 def build() -> None:
     df = pd.read_parquet(SELECTED)
     silver = load_urgency_labels()
-    df["urgency_source"] = ["rule" if r else "gemini" for r in df["rule_urgency"]]
-    df["urgency"] = [
-        r or silver.get(int(c)) for r, c in zip(df["rule_urgency"], df["complaint_id"], strict=True)
-    ]
+    # rule_urgency is NaN (truthy) where no rule fired, so use pandas missing-value handling.
+    has_rule = df["rule_urgency"].notna()
+    df["urgency_source"] = has_rule.map({True: "rule", False: "gemini"})
+    df["urgency"] = df["rule_urgency"].where(has_rule, df["complaint_id"].astype(int).map(silver))
     missing = df["urgency"].isna().sum()
     if missing:
         raise SystemExit(f"{missing} examples have no urgency label; run label_urgency.py first")
@@ -281,7 +281,7 @@ def build() -> None:
                     issue=r.issue,
                     urgency=r.urgency,
                     regulation_hint=r.regulation_hint,
-                    customer_id=r.customer_id,
+                    customer_id=r.customer_id if isinstance(r.customer_id, str) else None,
                 )
                 ex = chat_example(
                     r.complaint,

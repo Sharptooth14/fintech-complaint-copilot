@@ -15,18 +15,16 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 5/20 tasks *(in progress, branch `phase-6-fine-tune`)*
+- [ ] **Phase 6: Fine-tune** — 9/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 87 / 122 tasks done (6 of 9 phases).**
+**Overall: 91 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 6 data prep on `phase-6-fine-tune`. Silver urgency labelling paused at 2,300 / 4,327
-  (cache in `data/interim/urgency_cache.jsonl`); resume with `make label-urgency`, then
-  `make sft-build`, hand-check, private HF push to `Sharptooth/complaint-triage-data`, Gemini baseline.
-- **Next:** Colab run of `notebooks/finetune_triage.ipynb` once the dataset is on HF.
+- **Now:** Phase 6 data done (dataset `Sharptooth/complaint-triage-data` @ `a942636`); baselines run.
+- **Next:** push the branch (the notebook clones it), run `notebooks/finetune_triage.ipynb` on a Colab T4; hand-check urgency.
 
 ## Waiting on the user
 
@@ -157,20 +155,20 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.1** `scripts/download_cfpb.py` to `data/raw/` — 2026-12-23 · `87fc049` · CFPB no longer publishes narratives (bulk CSV and API lack the field); reads the HF mirror `davidheineman/consumer-finance-complaints-large` @ `44cfa17` (snapshot 2025-01-02); 1,505,119 narratives 2022-01-02 → 2025-01-02
 - [x] **P6.2** Product, sub-product and issue label maps — 2026-12-23 · `87fc049` · prepaid, mortgage, debt management dropped; 29 issue labels + `other` (≥ 3% within product, CFPB duplicates merged) instead of a raw top 25 (80% credit reporting)
 - [x] **P6.3** Regulation mapping table — 2026-12-23 · `87fc049` · FCRA for report issues on any product
-- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching *(in progress: rules mark 2,873 / 7,200 high; Gemini labelled 2,300 of the other 4,327, paused 2026-12-23; `make label-urgency` resumes, ~102 requests left)*
+- [x] **P6.4** Urgency rules + Gemini silver labelling with cache and batching — 2026-12-28 · 2,873 by rule, 4,327 by Gemini 3.5 Flash-Lite (217 requests over two days, 503s only, no quota errors); 59% high overall
 - [ ] **P6.5** Hand-check 100 urgency labels; agreement report
 - [x] **P6.6** customer_id injection — 2026-12-23 · `87fc049` · exactly 20.0% per split; unit tested
-- [ ] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL *(select done: 6,000/600/600, peak RSS 1.8 GB; build waits for urgency)*
-- [ ] **P6.8** Push to the HF dataset repo (user provides `HF_TOKEN`)
+- [x] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL — 2026-12-28 · 6,000/600/600, 20.0% customer_id each, all 7,200 records validated (schema, unique ids, ids match the text). Fixed on the way: NaN rule labels read as truthy dropped every Gemini label
+- [x] **P6.8** Push to the HF dataset repo — 2026-12-28 · private `Sharptooth/complaint-triage-data` @ `a942636`; `load_dataset` checked; revision in `data/README.md` and the notebook
 - [x] **P6.9** TF-IDF baseline — 2026-12-23 · `87fc049` · product macro-F1 0.781, issue 0.423 (600 test); MLflow `triage-finetune` run `1a595f6c`
-- [ ] **P6.10** Gemini Flash zero-shot baseline (cached)
+- [x] **P6.10** Gemini Flash zero-shot baseline (cached) — 2026-12-28 · 3.5 Flash-Lite, batches of 10: product 0.814, issue 0.390, urgency 0.722 (agrees with its own silver labels only 72%)
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals
 - [ ] **P6.12** Notebook: QLoRA training with Drive checkpoints and resume
 - [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis
 - [ ] **P6.14** Notebook: GGUF export, HF pushes, model card, mlruns zip
-- [ ] **P6.15** `scripts/import_colab_runs.py`
-- [ ] **P6.16** GGUF eval on the laptop (600 examples, chosen engine)
-- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule
+- [ ] **P6.15** `scripts/import_colab_runs.py` *(written; tested on a real SQLite MLflow store; waits for the Colab zip)*
+- [ ] **P6.16** GGUF eval on the laptop (600 examples, chosen engine) *(`scripts/eval_gguf.py` done; stock 4B Q4_K_M on the RTX 3060: product 0.764, issue 0.257, 0.92 s median; fine-tuned GGUF pending)*
+- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(rule + tests and script done, tested on a throwaway registry; waits for the fine-tuned GGUF)*
 - [ ] **P6.18** Switch triage to the local endpoint; update `.env.example`
 - [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server`
 - [ ] **P6.20** Results table and error analysis drafted for the README
@@ -225,6 +223,8 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
 | Triage latency (fine-tuned GGUF) | — | P6.16 |
 | TF-IDF + logreg (600 test) | product macro-F1 0.781 · issue macro-F1 0.423 | `scripts/baseline_tfidf.py`, P6.9 |
+| Gemini 3.5 Flash-Lite zero-shot (600 test) | JSON 1.00 · product 0.814 · issue 0.390 · urgency 0.722 · regulation 0.727 | `scripts/baseline_gemini.py`, P6.10 |
+| Stock Qwen3.5-4B Q4_K_M, RTX 3060, full prompt (600 test) | JSON 1.00 · product 0.764 · issue 0.257 · urgency 0.705 · median 0.92 s, p95 1.15 s | `scripts/eval_gguf.py` |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
 | Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
 | Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
