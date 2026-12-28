@@ -15,16 +15,22 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 9/20 tasks *(in progress, branch `phase-6-fine-tune`)*
+- [ ] **Phase 6: Fine-tune** — 11/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 91 / 122 tasks done (6 of 9 phases).**
+**Overall: 93 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Now:** Phase 6 data done (dataset `Sharptooth/complaint-triage-data` @ `a942636`); baselines run.
-- **Next:** push the branch (the notebook clones it), run `notebooks/finetune_triage.ipynb` on a Colab T4; hand-check urgency.
+- **Now (stopped 2026-12-28):** fine-tuned model trained on the laptop, merged into one Q4_K_M GGUF and evaluated; it passes the promotion rule. The adapter is on HF; the GGUF upload was stopped (slow uplink, ~0.4–1 MB/s for 2.8 GB) to finish later.
+- **Resume here, in order:**
+  1. `make up` (the stack is down when the machine restarts; MLflow is needed by step 3).
+  2. Upload the GGUF: `uv run python scripts/push_model.py --eval-report eval/reports/finetune/gguf_ft-merged.json`. Re-pushes the adapter too (deduplicated, seconds) and makes a new adapter commit; allow 45–90 min for the 2.8 GB GGUF. Prints both commit shas.
+  3. Promote (P6.17): `uv run python scripts/promote.py --report eval/reports/finetune/gguf_ft-merged.json --reference-report eval/reports/finetune/gguf_base-4b-q4km-5shot.json --gguf-repo Sharptooth/complaint-triage-qwen3.5-4b-gguf --gguf-commit <sha> --gguf-file complaint-triage-qwen3.5-4b-Q4_K_M.gguf --adapter-commit <sha> --dataset-revision a942636b39bcb0f2bdde1b6c08707d338257645d` (the dry run already says PROMOTE). Writes `models/champion.txt`.
+  4. P6.18: copy the GGUF into `models/`, `TRIAGE_GGUF` + `TRIAGE_PROMPT=triage_ft`, run the API end to end on llama-server.
+  5. P6.19 CI `model-regression` job, P6.20 `docs/finetune.md` (results table and error analysis below).
+- **Local files the resume needs** (not in git): `~/triage-train/adapter`, `~/triage-train/gguf/complaint-triage-qwen3.5-4b-Q4_K_M.gguf` (the merged model), `~/triage-train/gguf/triage-lora-f16.gguf`, `~/triage-train/train_report.json`, checkpoints in `~/triage-train/checkpoints`. Safe to delete once pushed: `~/triage-train/merged` (8.8 GB) and `~/triage-train/gguf/triage-merged-bf16.gguf` (8.7 GB). Training env: `~/venvs/triage-train` (Unsloth 2026.12.17, torch 2.16 cu132).
 
 ## Waiting on the user
 
@@ -35,12 +41,13 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5): `eval/safety/adversarial.jsonl`, `eval/agent/copilot.evalset.json`
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
-- [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
+- [x] ~~Run the Colab notebook on a free T4 (P6.11–P6.14)~~ — run stopped at the free GPU quota (~step 300); training done on the laptop instead (2026-12-28)
+- [ ] Approve the GGUF upload when ready (step 2 under Current focus); the adapter repo is already up
 
 ## Open questions
 
 - [x] **Q1** Gemini model ids and free-tier limits — P4.2: 2.5 Flash/Flash-Lite are 404 for new users; **`gemini-3.5-flash` with a `gemini-3.5-flash-lite` fallback** (user decision), Flash-Lite for bulk and triage. Quotas are not exposed by the API (AI Studio rate-limit page)
-- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth: no pre-quantized `bnb-4bit` repo for the 4B; the notebook loads `unsloth/Qwen3.5-4B` @ `3764fa3` with `load_in_4bit=True` via `FastModel` (Qwen3.5 is a multimodal hybrid: 3 of 4 layers linear attention, so LoRA modules are picked by Unsloth flags). GGUF export still to verify in Colab (P6.14)*
+- [x] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth: no pre-quantized `bnb-4bit` repo for the 4B; the notebook loads `unsloth/Qwen3.5-4B` @ `3764fa3` with `load_in_4bit=True` via `FastModel` (Qwen3.5 is a multimodal hybrid: 3 of 4 layers linear attention, so LoRA modules are picked by Unsloth flags). GGUF export: done on the laptop with llama.cpp b13565 (`convert_lora_to_gguf.py`, `convert_hf_to_gguf.py`, `llama-quantize` with Unsloth's imatrix) after a streaming merge (`scripts/merge_lora.py`); the merged model loads and serves on b13565*
 - [x] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — `http://127.0.0.1:10100/inference/v1`; `response_format` json_schema accepted (CLI 0.3.47, 2026-12-21). Moot: llama.cpp ships
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
@@ -164,11 +171,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.10** Gemini Flash zero-shot baseline (cached) — 2026-12-28 · 3.5 Flash-Lite, batches of 10: product 0.814, issue 0.390, urgency 0.722 (agrees with its own silver labels only 72%)
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals *(zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks; 5-shot and 2B moved to the laptop GGUF runs above)*
 - [x] **P6.12** QLoRA training with checkpoints and resume *(2026-12-28: Colab T4 run stopped at the free GPU quota around step 300; trained instead on the laptop with `scripts/train_local.py`, same recipe, bf16: 750 steps in 90 min, 3.65 GB peak GPU, validation loss 0.0701 → 0.0507, falling at every check. Colab and laptop validation loss at step 150: 0.0698 vs 0.0701)*
-- [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis
-- [ ] **P6.14** Notebook: GGUF export, HF pushes, model card, mlruns zip
+- [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis *(not run: the Colab session ended. The GGUF evals record per-example outputs and the top confused issue pairs in `eval/reports/finetune/gguf_ft-*.json`; error analysis to write up in P6.20)*
+- [ ] **P6.14** GGUF export, HF pushes, model card *(done on the laptop instead of the notebook: `scripts/merge_lora.py` → bf16 GGUF → `llama-quantize` Q4_K_M with `unsloth/Qwen3.5-4B-GGUF@e87f176` imatrix (56 fused tensors, `attn_qkv_gate` and `ssm_beta_alpha`, have no imatrix entry and were quantized without it). `scripts/push_model.py`: adapter pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-lora` @ `737157f`; `Sharptooth/complaint-triage-qwen3.5-4b-gguf` created private, **GGUF upload pending**)*
 - [ ] **P6.15** `scripts/import_colab_runs.py` *(written and tested; no Colab zip since the run did not finish. The laptop run is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
 - [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
-- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(dry run against the 5-shot reference: PROMOTE, all checks pass; registration waits for the model on HF)*
+- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(dry runs against the 5-shot reference: PROMOTE for both the runtime-LoRA and the merged GGUF; registration waits for the GGUF on HF)*
 - [ ] **P6.18** Switch triage to the local endpoint; update `.env.example`
 - [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server`
 - [ ] **P6.20** Results table and error analysis drafted for the README
@@ -228,6 +235,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Stock Qwen3.5-4B Q4_K_M 5-shot, RTX 3060 (600 test) — **promotion reference** | JSON 1.00 · product 0.775 · issue 0.307 · urgency 0.710 · median 1.01 s, p95 1.27 s (prefix cache makes 5 shots nearly free) | `eval_gguf.py --shots 5` |
 | Stock Qwen3.5-2B Q4_K_M, RTX 3060 (600 test) | JSON 0.972 · product 0.610 · issue 0.181 · urgency 0.633 · median 0.45 s. All 17 invalid: `customer_id` not matching `CUST-\d{6}` (llama.cpp's grammar does not enforce the schema `pattern`) | `scripts/eval_gguf.py` |
 | **Fine-tuned Qwen3.5-4B** (stock Q4_K_M + LoRA at run time), RTX 3060 (600 test) | JSON 1.00 · product **0.829** · issue **0.446** · sub-product 0.432 · urgency **0.845** · regulation 0.828 · median 1.14 s, p95 1.37 s. Beats every baseline on every field; promotion dry run passes | `eval_gguf.py --prompt ft` |
+| **Fine-tuned Qwen3.5-4B, merged Q4_K_M** (the candidate), RTX 3060 (600 test) | JSON 1.00 · product **0.826** · issue **0.448** · sub-product 0.373 (accuracy 0.635 vs 0.645 for the runtime LoRA: the macro-F1 drop is rare classes) · urgency **0.845** · regulation 0.837 · median **0.86 s**, p95 1.06 s | `eval_gguf.py --name ft-merged --prompt ft` |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
 | Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
 | Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
@@ -238,6 +246,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 | Date | Change |
 | --- | --- |
+| 2026-12-28 | Colab run ended at the free GPU quota; trained on the laptop (`scripts/train_local.py`, bf16, 90 min) instead. Merge, GGUF conversion and quantization done locally (`scripts/merge_lora.py`, llama.cpp b13565); push via `scripts/push_model.py`. Commits from now on carry no co-author trailer (user request) |
 | 2026-12-21 | Plan created from the spec. Decisions: US framing, six-product list, HF dataset repo instead of DVC, Gemini 2.5 Flash / Flash-Lite, Claude drafts the content, `X-Analyst-Id` header |
 | 2026-12-21 | Phase 0 done (`79960ab`). Co-author trailer removed from commits at the user's request |
 | 2026-12-21 | Phase 1 done (`13dba1d`). Chunk size changed to ≤ 260 tokens to fit the 1,200-char tool cap; fixed `DATA_AS_OF`; planted scenarios get their own random stream; MLflow job runners disabled |
