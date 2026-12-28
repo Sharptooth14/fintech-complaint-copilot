@@ -18,6 +18,7 @@ from pydantic import Field
 
 from copilot.audit import MemoryAuditSink, set_audit_sink
 from copilot.callbacks import METRICS
+from copilot.prompts import load
 from copilot.redactor import COMPLAINT_RAW, build_redactor
 from copilot.schemas import TriageResult, triage_json_schema
 from copilot.triage import (
@@ -118,6 +119,15 @@ def test_model_error_skips_the_retry() -> None:
     state = _run(TriageAgent(name="triage", model=model, fallback=fallback), "x")
     assert state[TRIAGE_META]["stages"] == ["primary", "fallback"]
     assert state[TRIAGE_META]["errors"] == ["model error ConnectionError"]
+
+
+def test_fine_tuned_prompt_for_primary_full_prompt_for_fallback() -> None:
+    model = Scripted(model="local", outputs=[ConnectionError("down")])
+    fallback = Scripted(model="gem", outputs=[json.dumps(GOOD)])
+    agent = TriageAgent(name="triage", model=model, fallback=fallback, prompt="triage_ft")
+    _run(agent, "x")
+    assert model.requests[0].config.system_instruction == load("triage_ft")
+    assert fallback.requests[0].config.system_instruction == load("triage")
 
 
 def test_all_attempts_fail() -> None:

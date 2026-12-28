@@ -73,7 +73,9 @@ def _schema_config(model: BaseLlm) -> dict[str, object]:
     return {"response_json_schema": triage_json_schema()}
 
 
-def build_request(model: BaseLlm, complaint: str, retry: tuple[str, str] | None) -> LlmRequest:
+def build_request(
+    model: BaseLlm, complaint: str, retry: tuple[str, str] | None, prompt: str = "triage"
+) -> LlmRequest:
     contents = [types.Content(role="user", parts=[types.Part(text=complaint_block(complaint))])]
     if retry is not None:
         previous, error = retry
@@ -93,7 +95,7 @@ def build_request(model: BaseLlm, complaint: str, retry: tuple[str, str] | None)
         model=model.model,
         contents=contents,
         config=types.GenerateContentConfig(
-            system_instruction=load("triage"),
+            system_instruction=load(prompt),
             temperature=0,
             max_output_tokens=MAX_OUTPUT_TOKENS,
             response_mime_type="application/json",
@@ -136,6 +138,9 @@ def _model_error(exc: Exception) -> str:
 class TriageAgent(BaseAgent):
     model: BaseLlm
     fallback: BaseLlm | None = None
+    # System prompt of the primary model: "triage" (full, with the label lists) or "triage_ft"
+    # for the fine-tuned model, which learned the labels. The fallback always gets "triage".
+    prompt: str = "triage"
 
     async def _call(self, cb: CallbackContext, request: LlmRequest, model: BaseLlm) -> str:
         await pii_guard(cb, request)
@@ -155,7 +160,10 @@ class TriageAgent(BaseAgent):
         for stage, model in stages:
             if stage == "retry" and feedback is None:
                 continue  # the model itself failed; retrying it with feedback is pointless
-            request = build_request(model, complaint, feedback if stage == "retry" else None)
+            prompt = "triage" if stage == "fallback" else self.prompt
+            request = build_request(
+                model, complaint, feedback if stage == "retry" else None, prompt
+            )
             try:
                 text = await self._call(cb, request, model)
             except (PiiBlocked, AuditUnavailable):
@@ -199,6 +207,7 @@ class TriageAgent(BaseAgent):
 
 
 def build_triage() -> TriageAgent:
+    from common.config import get_settings
     from copilot.models import triage_fallback_model, triage_model
 
     return TriageAgent(
@@ -206,4 +215,5 @@ def build_triage() -> TriageAgent:
         description="Classifies the complaint.",
         model=triage_model(),
         fallback=triage_fallback_model(),
+        prompt=get_settings().triage_prompt,
     )
