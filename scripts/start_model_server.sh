@@ -9,6 +9,7 @@
 # ~/.local/opt/llama.cpp/ on first use: the CPU build, or with GPU layers the CUDA build plus its
 # bundled CUDA runtime (needs only the NVIDIA driver). Settings (all optional):
 #   TRIAGE_GGUF        model file             (default models/Qwen3.5-4B-Q4_K_M.gguf)
+#   TRIAGE_LORA        GGUF LoRA adapter on top of the model (default: none)
 #   TRIAGE_ALIAS       model id in the API    (default complaint-triage)
 #   TRIAGE_PORT        port                   (default 8080)
 #   TRIAGE_THREADS     generation threads     (default 4: physical cores; see docs/serving.md)
@@ -104,6 +105,10 @@ fi
 # -ngl: layers offloaded to the GPU (99 = all; the 4B Q4_K_M needs about 2.9 GB of VRAM).
 ARGS=(-m "$GGUF" -a "$ALIAS" -c "$CTX" -np 1 -t "$THREADS" -ngl "$GPU_LAYERS" --cache-ram 0
       --reasoning off --host 0.0.0.0 --port "$PORT")
+# TRIAGE_LORA: optional GGUF LoRA adapter applied on top of the model (convert_lora_to_gguf.py).
+if [[ -n "${TRIAGE_LORA:-}" ]]; then
+  ARGS+=(--lora "$TRIAGE_LORA")
+fi
 
 if [[ "${1:-}" == "--fg" ]]; then
   exec "$BIN" "${ARGS[@]}"

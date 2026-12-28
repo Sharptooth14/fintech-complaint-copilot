@@ -44,3 +44,6 @@ spec/
 
 # ADK dev server local state (adk web / api_server)
 **/.adk/
+
+# Unsloth writes generated kernels to the working directory
+unsloth_compiled_cache/

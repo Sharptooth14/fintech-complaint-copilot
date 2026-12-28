@@ -163,12 +163,12 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.9** TF-IDF baseline — 2026-12-23 · `87fc049` · product macro-F1 0.781, issue 0.423 (600 test); MLflow `triage-finetune` run `1a595f6c`
 - [x] **P6.10** Gemini Flash zero-shot baseline (cached) — 2026-12-28 · 3.5 Flash-Lite, batches of 10: product 0.814, issue 0.390, urgency 0.722 (agrees with its own silver labels only 72%)
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals *(zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks; 5-shot and 2B moved to the laptop GGUF runs above)*
-- [ ] **P6.12** Notebook: QLoRA training with Drive checkpoints and resume *(running 2026-12-28: 1 epoch, 750 steps, float32, batch 1 × 8, packing off)*
+- [x] **P6.12** QLoRA training with checkpoints and resume *(2026-12-28: Colab T4 run stopped at the free GPU quota around step 300; trained instead on the laptop with `scripts/train_local.py`, same recipe, bf16: 750 steps in 90 min, 3.65 GB peak GPU, validation loss 0.0701 → 0.0507, falling at every check. Colab and laptop validation loss at step 150: 0.0698 vs 0.0701)*
 - [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis
 - [ ] **P6.14** Notebook: GGUF export, HF pushes, model card, mlruns zip
-- [ ] **P6.15** `scripts/import_colab_runs.py` *(written; tested on a real SQLite MLflow store; waits for the Colab zip)*
-- [ ] **P6.16** GGUF eval on the laptop (600 examples, chosen engine) *(`scripts/eval_gguf.py` done; stock 4B Q4_K_M on the RTX 3060: product 0.764, issue 0.257, 0.92 s median; fine-tuned GGUF pending)*
-- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(rule + tests and script done, tested on a throwaway registry; waits for the fine-tuned GGUF)*
+- [ ] **P6.15** `scripts/import_colab_runs.py` *(written and tested; no Colab zip since the run did not finish. The laptop run is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
+- [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
+- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(dry run against the 5-shot reference: PROMOTE, all checks pass; registration waits for the model on HF)*
 - [ ] **P6.18** Switch triage to the local endpoint; update `.env.example`
 - [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server`
 - [ ] **P6.20** Results table and error analysis drafted for the README
@@ -227,6 +227,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Stock Qwen3.5-4B Q4_K_M, RTX 3060, full prompt (600 test) | JSON 1.00 · product 0.764 · issue 0.257 · urgency 0.705 · median 0.92 s, p95 1.15 s | `scripts/eval_gguf.py` |
 | Stock Qwen3.5-4B Q4_K_M 5-shot, RTX 3060 (600 test) — **promotion reference** | JSON 1.00 · product 0.775 · issue 0.307 · urgency 0.710 · median 1.01 s, p95 1.27 s (prefix cache makes 5 shots nearly free) | `eval_gguf.py --shots 5` |
 | Stock Qwen3.5-2B Q4_K_M, RTX 3060 (600 test) | JSON 0.972 · product 0.610 · issue 0.181 · urgency 0.633 · median 0.45 s. All 17 invalid: `customer_id` not matching `CUST-\d{6}` (llama.cpp's grammar does not enforce the schema `pattern`) | `scripts/eval_gguf.py` |
+| **Fine-tuned Qwen3.5-4B** (stock Q4_K_M + LoRA at run time), RTX 3060 (600 test) | JSON 1.00 · product **0.829** · issue **0.446** · sub-product 0.432 · urgency **0.845** · regulation 0.828 · median 1.14 s, p95 1.37 s. Beats every baseline on every field; promotion dry run passes | `eval_gguf.py --prompt ft` |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
 | Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
 | Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
