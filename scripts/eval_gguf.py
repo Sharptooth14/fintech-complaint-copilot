@@ -3,6 +3,7 @@
     make model-server                       # or TRIAGE_GGUF=models/<file>.gguf make model-server
     uv run python scripts/eval_gguf.py --name ft-q4km --prompt ft --mlflow
     uv run python scripts/eval_gguf.py --name base-4b-q4km --prompt full   # stock model
+    uv run python scripts/eval_gguf.py --name base-4b-q4km-5shot --prompt full --shots 5
     uv run python scripts/eval_gguf.py --name ft-q4km --limit 20           # CI regression slice
 
 Each request is the run-time triage request: system prompt (`--prompt ft`:
@@ -35,6 +36,15 @@ from evals.triage_metrics import confused_pairs, parse, score
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / "data" / "processed" / "test.jsonl"
+TRAIN = ROOT / "data" / "processed" / "train.jsonl"
+# 5-shot: the first train example of each of the five largest CFPB products, in this order.
+SHOT_PRODUCTS = (
+    "credit_reporting",
+    "debt_collection",
+    "credit_card",
+    "checking_savings",
+    "consumer_loan",
+)
 REPORTS = ROOT / "eval" / "reports" / "finetune"
 EXPERIMENT = "triage-finetune"
 PROMPTS = {"ft": "triage_ft", "full": "triage"}
@@ -53,10 +63,29 @@ def load_test(limit: int) -> list[dict[str, Any]]:
     return rows
 
 
-def body(system: str, user: str, model: str, grammar: bool) -> dict[str, Any]:
+def load_shots(n: int) -> list[dict[str, str]]:
+    """User/assistant turns for an n-shot prompt (n <= 5)."""
+    rows = [json.loads(line) for line in TRAIN.read_text().splitlines()]
+    turns: list[dict[str, str]] = []
+    for product in SHOT_PRODUCTS[:n]:
+        ex = next(r for r in rows if json.loads(r["messages"][2]["content"])["product"] == product)
+        turns += [
+            {"role": "user", "content": ex["messages"][1]["content"]},
+            {"role": "assistant", "content": ex["messages"][2]["content"]},
+        ]
+    return turns
+
+
+def body(
+    system: str, user: str, model: str, grammar: bool, shots: list[dict[str, str]]
+) -> dict[str, Any]:
     out: dict[str, Any] = {
         "model": model,
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "messages": [
+            {"role": "system", "content": system},
+            *shots,
+            {"role": "user", "content": user},
+        ],
         "temperature": 0,
         "max_tokens": 120,
     }
@@ -105,6 +134,7 @@ def main() -> None:
     parser.add_argument("--model", default="complaint-triage", help="model id on the server")
     parser.add_argument("--limit", type=int, default=0, help="first N of a product round-robin")
     parser.add_argument("--no-grammar", action="store_true")
+    parser.add_argument("--shots", type=int, default=0, choices=range(6), help="0-5 examples")
     parser.add_argument("--gguf", default="", help="GGUF file name, recorded as a tag")
     parser.add_argument("--mlflow", action="store_true", help="log a run to MLflow")
     args = parser.parse_args()
@@ -112,6 +142,7 @@ def main() -> None:
     system = load(PROMPTS[args.prompt])
     rows = load_test(args.limit)
     grammar = not args.no_grammar
+    shots = load_shots(args.shots)
     golds = [json.loads(r["messages"][2]["content"]) for r in rows]
     outputs: list[str] = []
     latencies: list[float] = []
@@ -119,13 +150,13 @@ def main() -> None:
         for r in rows[:WARMUP]:
             client.post(
                 "/chat/completions",
-                json=body(system, r["messages"][1]["content"], args.model, grammar),
+                json=body(system, r["messages"][1]["content"], args.model, grammar, shots),
             ).raise_for_status()
         for i, r in enumerate(rows, 1):
             t0 = time.perf_counter()
             resp = client.post(
                 "/chat/completions",
-                json=body(system, r["messages"][1]["content"], args.model, grammar),
+                json=body(system, r["messages"][1]["content"], args.model, grammar, shots),
             )
             resp.raise_for_status()
             latencies.append(time.perf_counter() - t0)
@@ -145,6 +176,7 @@ def main() -> None:
         "params": {
             "prompt": f"prompts/{PROMPTS[args.prompt]}.md",
             "grammar": grammar,
+            "shots": args.shots,
             "n": len(rows),
             "base_url": args.base_url,
         },
