@@ -15,11 +15,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 16/20 tasks *(PR #3 merged 2026-12-29; docs on branch `phase-6-docs`)*
+- [ ] **Phase 6: Fine-tune** — 19/20 tasks *(PR #3 merged 2026-12-29; docs on branch `phase-6-docs`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 98 / 122 tasks done (6 of 9 phases).**
+**Overall: 101 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
@@ -165,11 +165,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.8** Push to the HF dataset repo — 2026-12-28 · private `Sharptooth/complaint-triage-data` @ `a942636`; `load_dataset` checked; revision in `data/README.md` and the notebook
 - [x] **P6.9** TF-IDF baseline — 2026-12-23 · `87fc049` · product macro-F1 0.781, issue 0.423 (600 test); MLflow `triage-finetune` run `1a595f6c`
 - [x] **P6.10** Gemini Flash zero-shot baseline (cached) — 2026-12-28 · 3.5 Flash-Lite, batches of 10: product 0.814, issue 0.390, urgency 0.722 (agrees with its own silver labels only 72%)
-- [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals *(zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks; 5-shot and 2B moved to the laptop GGUF runs above)*
+- [x] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals — closed 2026-12-29 with a substitute *(notebook setup, data load and zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks. The 5-shot and 2B baselines ran on the laptop GGUF instead (`eval_gguf.py --shots 5`), on the 600-example test split; results in `docs/finetune.md`)*
 - [x] **P6.12** QLoRA training with checkpoints and resume *(2026-12-28: Colab T4 run stopped at the free GPU quota around step 300; trained instead on the laptop with `scripts/train_local.py`, same recipe, bf16: 750 steps in 90 min, 3.65 GB peak GPU, validation loss 0.0701 → 0.0507, falling at every check. Colab and laptop validation loss at step 150: 0.0698 vs 0.0701)*
-- [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis *(not run: the Colab session ended. The GGUF evals record per-example outputs and the top confused issue pairs in `eval/reports/finetune/gguf_ft-*.json`; error analysis to write up in P6.20)*
+- [x] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis — closed 2026-12-29 with a substitute *(the 16-bit eval never ran: the Colab session ended. Replaced by evals of the served models (runtime LoRA and merged Q4_K_M, 600 examples, per-example outputs in `eval/reports/finetune/gguf_ft-*.json`). Per-class F1, the urgency confusion matrix and the issue confusions are in `docs/finetune.md`. Not measured: how far Q4_K_M sits below 16-bit)*
 - [x] **P6.14** GGUF export, HF pushes, model card *(done on the laptop instead of the notebook: `scripts/merge_lora.py` → bf16 GGUF → `llama-quantize` Q4_K_M with `unsloth/Qwen3.5-4B-GGUF@e87f176` imatrix (56 fused tensors, `attn_qkv_gate` and `ssm_beta_alpha`, have no imatrix entry and were quantized without it). `scripts/push_model.py`: adapter pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-lora` @ `737157f`; merged GGUF pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-gguf` @ `9b817c4`)*
-- [ ] **P6.15** `scripts/import_colab_runs.py` *(written and tested; no Colab zip since the run did not finish. The laptop run is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
+- [x] **P6.15** `scripts/import_colab_runs.py` — closed 2026-12-29 with a substitute *(the script is written and tested, but there is no Colab zip to import: the run did not finish. The laptop run that produced the champion is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
 - [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
 - [x] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(2026-12-29: merged GGUF vs the 5-shot reference, all checks pass (product 0.826 vs 0.775, issue 0.448 vs 0.307, JSON 1.00, 0.86 s vs 1.01 s); registered `complaint-triage` v1, alias `champion`, `models/champion.txt` committed)*
 - [x] **P6.18** Switch triage to the local endpoint; update `.env.example` *(`.env.example` defaults to `openai/complaint-triage` on `localhost:8080` with `TRIAGE_PROMPT=triage_ft` and `TRIAGE_API_BASE_DOCKER`; `start_model_server.sh` serves the champion from `models/champion.txt`, downloading the pinned file if missing. Planted `duplicate_card_charge` case end to end: triage on the local model (no fallback, 963 ms), outcome `refund_full` $326.07 as expected, post-checks passed. Code defaults and CI stay on Gemini)*
