@@ -57,3 +57,28 @@ def decide(candidate: dict[str, Any], reference: dict[str, Any] | None) -> Decis
     if ok:
         reasons.append("all checks passed")
     return Decision(ok, reasons)
+
+
+# CI regression gate (P6.19): the champion GGUF on a fixed 20-example test slice, against the
+# same slice measured when it was promoted (eval/model_regression/reference.json).
+REGRESSION_ACCURACY_TOLERANCE = 0.05
+
+
+def regression_check(candidate: dict[str, Any], reference: dict[str, Any]) -> Decision:
+    """Pass if every output is valid JSON and product accuracy is at most 5 points lower."""
+    reasons: list[str] = []
+    ok = True
+    if candidate.get("n") != reference.get("n"):
+        ok = False
+        reasons.append(f"slice size {candidate.get('n')} != reference {reference.get('n')}")
+    valid = candidate.get("json_valid", 0.0)
+    if valid < 1.0:
+        ok = False
+        reasons.append(f"json_valid {valid:.3f} < 1.0")
+    acc, ref = candidate.get("product_accuracy", 0.0), reference["product_accuracy"]
+    if acc < ref - REGRESSION_ACCURACY_TOLERANCE - 1e-9:
+        ok = False
+        reasons.append(
+            f"product_accuracy {acc:.3f} < reference {ref:.3f} - {REGRESSION_ACCURACY_TOLERANCE}"
+        )
+    return Decision(ok, reasons)

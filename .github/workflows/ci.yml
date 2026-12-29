@@ -2,9 +2,10 @@ name: ci
 
 # Phase 5 shape (implementation_plans/phase-5-evals-ci.md):
 #   lint -> unit -> contract -> {retrieval-eval, memory-eval, safety-eval} -> agent-eval -> build
-# model-regression joins in Phase 6. safety-eval and agent-eval call Gemini (through the response
-# cache in eval/.cache), so they run only for pushes and same-repo PRs: fork PRs never get
-# GOOGLE_API_KEY.
+#                unit -> model-regression
+# safety-eval and agent-eval call Gemini (through the response cache in eval/.cache), and
+# model-regression and agent-eval download the private champion GGUF (models/champion.txt), so
+# they run only for pushes and same-repo PRs: fork PRs never get GOOGLE_API_KEY or HF_TOKEN.
 
 on:
   pull_request:
@@ -216,9 +217,51 @@ jobs:
             eval/reports/safety.json
             .run/*.log
 
+  model-regression:
+    # The champion triage GGUF (models/champion.txt) on llama-server, CPU only, over a fixed
+    # 20-example slice of the private test split: 100% valid JSON and product accuracy no more
+    # than 5 points below eval/model_regression/reference.json (scripts/check_model_regression.py).
+    runs-on: ubuntu-latest
+    needs: [unit]
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      TRIAGE_GPU_LAYERS: "0"
+      DATA_REVISION: a942636b39bcb0f2bdde1b6c08707d338257645d  # pragma: allowlist secret (revision in data/README.md)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models/*.gguf
+            ~/.local/opt/llama.cpp
+          key: triage-model-${{ hashFiles('models/champion.txt', 'scripts/start_model_server.sh') }}
+      - name: HF_TOKEN secret
+        run: '[[ -n "$HF_TOKEN" ]] || { echo "::error::Add an HF_TOKEN repository secret with read access to the private Sharptooth model and dataset repos"; exit 1; }'
+      - run: uv sync --frozen
+      - name: Test split
+        run: |
+          uv run hf download Sharptooth/complaint-triage-data data/test.jsonl --repo-type dataset \
+            --revision "$DATA_REVISION" --local-dir "$RUNNER_TEMP/ds" >/dev/null
+          mkdir -p data/processed && cp "$RUNNER_TEMP/ds/data/test.jsonl" data/processed/
+      - run: scripts/start_model_server.sh
+      - run: uv run python scripts/eval_gguf.py --name champion-ci --prompt ft --limit 20 --gguf "$(cat models/champion.txt)"
+      - run: uv run python scripts/check_model_regression.py eval/reports/finetune/gguf_champion-ci_n20.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model-regression-report
+          path: |
+            eval/reports/finetune/gguf_champion-ci_n20.json
+            .run/*.log
+
   agent-eval:
     # 25 cases from eval/agent/copilot.evalset.json: trajectory and draft scores against
-    # eval/agent/test_config.json. Triage on Gemini until Phase 6 switches it to llama-server.
+    # eval/agent/test_config.json. Triage on the champion GGUF (llama-server, CPU) with the short
+    # triage_ft prompt, as deployed; investigator and drafter on Gemini.
     runs-on: ubuntu-latest
     needs: [retrieval-eval, memory-eval, safety-eval]
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -235,17 +278,33 @@ jobs:
             ~/.cache/fastembed
             ~/.cache/huggingface
           key: models-${{ hashFiles('src/common/embeddings.py') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models/*.gguf
+            ~/.local/opt/llama.cpp
+          key: triage-model-${{ hashFiles('models/champion.txt', 'scripts/start_model_server.sh') }}
       - uses: actions/cache/restore@v4
         with:
           path: eval/.cache
           key: gemini-agent-${{ hashFiles('prompts/**', 'eval/agent/**', 'eval/memory/seed_cases.jsonl', 'src/copilot/**', 'corpus/chunk_manifest.jsonl') }}
           restore-keys: gemini-agent-
       - run: uv sync --frozen
-      - run: scripts/ci_start_stack.sh
+      - name: HF_TOKEN secret
+        run: '[[ -n "$HF_TOKEN" ]] || { echo "::error::Add an HF_TOKEN repository secret with read access to the private Sharptooth model and dataset repos"; exit 1; }'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - run: scripts/ci_start_stack.sh --with-model
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          TRIAGE_GPU_LAYERS: "0"
       # A cold run (empty cache) needs about 155 calls; the shared guard of 150 stopped one.
       - run: uv run python scripts/eval_agent.py --gate --parallelism 2
         env:
           EVAL_MAX_UNCACHED: "250"
+          TRIAGE_MODEL: openai/complaint-triage
+          TRIAGE_API_BASE: http://localhost:8080/v1
+          TRIAGE_PROMPT: triage_ft
       - uses: actions/cache/save@v4
         if: always()
         with:
