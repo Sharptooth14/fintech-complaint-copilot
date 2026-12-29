@@ -8,7 +8,7 @@ Built with Google ADK (multi-agent), a custom MCP server, pgvector long-term mem
 fine-tuned Qwen3.5-4B served by llama.cpp (GPU when present, CPU otherwise), MLflow and GitHub
 Actions eval gates.
 
-> Status: under construction (Phases 1–4 done: data layer, MCP server, serving spike, agent/memory/API). Results tables land here as runs complete.
+> Status: under construction (Phases 1–5 done: data layer, MCP server, serving spike, agent/memory/API, eval gates; Phase 6 fine-tune shipped). Results tables land here as runs complete.
 
 ## Quick start (dev)
 
@@ -47,6 +47,7 @@ for a fictional lender. Measured resource use is in [docs/environment.md](docs/e
 | MCP tool latency (container, CPU) | search p50 26 ms; named query p50 11 ms | [docs/mcp.md](docs/mcp.md) |
 | Triage serving, stock Qwen3.5-2B Q4_K_M on a 4-core i5-8250U | llama.cpp: median 9.7 s, p95 18–19 s, 2.0 GB · Magnitude 0.3.47: median 12–15 s, p95 21–24 s, 2.5 GB · llama.cpp ships | [docs/serving.md](docs/serving.md) |
 | Triage model size, stock Qwen3.5 on an RTX 3060 Laptop (6 GB) | 2B: 0.42 s, product 65% · **4B: 0.94 s, product 90%, 2.9 GB VRAM** · 9B Q3_K_M: 1.40 s, 85% · 4B on CPU: 11.9 s median · 4B ships | [docs/serving.md](docs/serving.md#model-size-2026-12-21) |
+| Triage fine-tune, QLoRA Qwen3.5-4B, merged Q4_K_M (600 test complaints) | Product macro-F1 **0.826** (5-shot base 0.775) · issue **0.448** (0.307) · urgency acc. 0.845 (0.710) · JSON 100% · 0.86 s median on the RTX 3060 | [docs/finetune.md](docs/finetune.md) |
 
 Design decisions: [ADR 0001](docs/adr/0001-scope-and-framing.md) (scope and framing),
 [ADR 0002](docs/adr/0002-named-queries-over-text-to-sql.md) (named queries over text-to-SQL),
