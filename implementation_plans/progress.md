@@ -15,22 +15,17 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 11/20 tasks *(in progress, branch `phase-6-fine-tune`)*
+- [ ] **Phase 6: Fine-tune** — 14/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 93 / 122 tasks done (6 of 9 phases).**
+**Overall: 96 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Now (stopped 2026-12-28):** fine-tuned model trained on the laptop, merged into one Q4_K_M GGUF and evaluated; it passes the promotion rule. The adapter is on HF; the GGUF upload was stopped (slow uplink, ~0.4–1 MB/s for 2.8 GB) to finish later.
-- **Resume here, in order:**
-  1. `make up` (the stack is down when the machine restarts; MLflow is needed by step 3).
-  2. Upload the GGUF: `uv run python scripts/push_model.py --eval-report eval/reports/finetune/gguf_ft-merged.json`. Re-pushes the adapter too (deduplicated, seconds) and makes a new adapter commit; allow 45–90 min for the 2.8 GB GGUF. Prints both commit shas.
-  3. Promote (P6.17): `uv run python scripts/promote.py --report eval/reports/finetune/gguf_ft-merged.json --reference-report eval/reports/finetune/gguf_base-4b-q4km-5shot.json --gguf-repo Sharptooth/complaint-triage-qwen3.5-4b-gguf --gguf-commit <sha> --gguf-file complaint-triage-qwen3.5-4b-Q4_K_M.gguf --adapter-commit <sha> --dataset-revision a942636b39bcb0f2bdde1b6c08707d338257645d` (the dry run already says PROMOTE). Writes `models/champion.txt`.
-  4. P6.18: copy the GGUF into `models/`, `TRIAGE_GGUF` + `TRIAGE_PROMPT=triage_ft`, run the API end to end on llama-server.
-  5. P6.19 CI `model-regression` job, P6.20 `docs/finetune.md` (results table and error analysis below).
-- **Local files the resume needs** (not in git): `~/triage-train/adapter`, `~/triage-train/gguf/complaint-triage-qwen3.5-4b-Q4_K_M.gguf` (the merged model), `~/triage-train/gguf/triage-lora-f16.gguf`, `~/triage-train/train_report.json`, checkpoints in `~/triage-train/checkpoints`. Safe to delete once pushed: `~/triage-train/merged` (8.8 GB) and `~/triage-train/gguf/triage-merged-bf16.gguf` (8.7 GB). Training env: `~/venvs/triage-train` (Unsloth 2026.12.17, torch 2.16 cu132).
+- **Now (2026-12-29):** the fine-tuned model is champion v1 (`models/champion.txt` → `Sharptooth/complaint-triage-qwen3.5-4b-gguf@9b817c4`) and triage runs on it locally: a planted case ran end to end with triage answered by llama-server on the first try (no fallback, 0.96 s, 203 prompt tokens with `triage_ft`).
+- **Next:** P6.19 CI `model-regression` job and `agent-eval` on llama-server (needs an `HF_TOKEN` repo secret to download the private GGUF), then P6.20 `docs/finetune.md`.
+- **Running locally:** `make up`, `make mcp`, `make api`, `make model-server` (serves the champion; downloads it on first use). Local training files under `~/triage-train/` are all pushed; `~/triage-train/merged` and `~/triage-train/gguf/triage-merged-bf16.gguf` (17.5 GB) can be deleted.
 
 ## Waiting on the user
 
@@ -42,7 +37,8 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5): `eval/safety/adversarial.jsonl`, `eval/agent/copilot.evalset.json`
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
 - [x] ~~Run the Colab notebook on a free T4 (P6.11–P6.14)~~ — run stopped at the free GPU quota (~step 300); training done on the laptop instead (2026-12-28)
-- [ ] Approve the GGUF upload when ready (step 2 under Current focus); the adapter repo is already up
+- [x] GGUF upload — done 2026-12-29
+- [ ] Add an `HF_TOKEN` (read access to the private `Sharptooth` model repo) GitHub secret for the CI `model-regression` job (P6.19)
 
 ## Open questions
 
@@ -172,11 +168,11 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals *(zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks; 5-shot and 2B moved to the laptop GGUF runs above)*
 - [x] **P6.12** QLoRA training with checkpoints and resume *(2026-12-28: Colab T4 run stopped at the free GPU quota around step 300; trained instead on the laptop with `scripts/train_local.py`, same recipe, bf16: 750 steps in 90 min, 3.65 GB peak GPU, validation loss 0.0701 → 0.0507, falling at every check. Colab and laptop validation loss at step 150: 0.0698 vs 0.0701)*
 - [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis *(not run: the Colab session ended. The GGUF evals record per-example outputs and the top confused issue pairs in `eval/reports/finetune/gguf_ft-*.json`; error analysis to write up in P6.20)*
-- [ ] **P6.14** GGUF export, HF pushes, model card *(done on the laptop instead of the notebook: `scripts/merge_lora.py` → bf16 GGUF → `llama-quantize` Q4_K_M with `unsloth/Qwen3.5-4B-GGUF@e87f176` imatrix (56 fused tensors, `attn_qkv_gate` and `ssm_beta_alpha`, have no imatrix entry and were quantized without it). `scripts/push_model.py`: adapter pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-lora` @ `737157f`; `Sharptooth/complaint-triage-qwen3.5-4b-gguf` created private, **GGUF upload pending**)*
+- [x] **P6.14** GGUF export, HF pushes, model card *(done on the laptop instead of the notebook: `scripts/merge_lora.py` → bf16 GGUF → `llama-quantize` Q4_K_M with `unsloth/Qwen3.5-4B-GGUF@e87f176` imatrix (56 fused tensors, `attn_qkv_gate` and `ssm_beta_alpha`, have no imatrix entry and were quantized without it). `scripts/push_model.py`: adapter pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-lora` @ `737157f`; merged GGUF pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-gguf` @ `9b817c4`)*
 - [ ] **P6.15** `scripts/import_colab_runs.py` *(written and tested; no Colab zip since the run did not finish. The laptop run is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
 - [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
-- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(dry runs against the 5-shot reference: PROMOTE for both the runtime-LoRA and the merged GGUF; registration waits for the GGUF on HF)*
-- [ ] **P6.18** Switch triage to the local endpoint; update `.env.example`
+- [x] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(2026-12-29: merged GGUF vs the 5-shot reference, all checks pass (product 0.826 vs 0.775, issue 0.448 vs 0.307, JSON 1.00, 0.86 s vs 1.01 s); registered `complaint-triage` v1, alias `champion`, `models/champion.txt` committed)*
+- [x] **P6.18** Switch triage to the local endpoint; update `.env.example` *(`.env.example` defaults to `openai/complaint-triage` on `localhost:8080` with `TRIAGE_PROMPT=triage_ft` and `TRIAGE_API_BASE_DOCKER`; `start_model_server.sh` serves the champion from `models/champion.txt`, downloading the pinned file if missing. Planted `duplicate_card_charge` case end to end: triage on the local model (no fallback, 963 ms), outcome `refund_full` $326.07 as expected, post-checks passed. Code defaults and CI stay on Gemini)*
 - [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server`
 - [ ] **P6.20** Results table and error analysis drafted for the README
 
@@ -246,6 +242,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 | Date | Change |
 | --- | --- |
+| 2026-12-29 | Fine-tuned GGUF pushed and promoted to champion v1; triage switched to the local model by default in `.env.example` (code defaults and CI still Gemini until P6.19) |
 | 2026-12-28 | Colab run ended at the free GPU quota; trained on the laptop (`scripts/train_local.py`, bf16, 90 min) instead. Merge, GGUF conversion and quantization done locally (`scripts/merge_lora.py`, llama.cpp b13565); push via `scripts/push_model.py`. Commits from now on carry no co-author trailer (user request) |
 | 2026-12-21 | Plan created from the spec. Decisions: US framing, six-product list, HF dataset repo instead of DVC, Gemini 2.5 Flash / Flash-Lite, Claude drafts the content, `X-Analyst-Id` header |
 | 2026-12-21 | Phase 0 done (`79960ab`). Co-author trailer removed from commits at the user's request |

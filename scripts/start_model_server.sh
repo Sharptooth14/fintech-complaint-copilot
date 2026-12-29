@@ -8,7 +8,9 @@
 # Used locally and by CI (ci_start_stack.sh). Runs the pinned llama.cpp release, downloaded to
 # ~/.local/opt/llama.cpp/ on first use: the CPU build, or with GPU layers the CUDA build plus its
 # bundled CUDA runtime (needs only the NVIDIA driver). Settings (all optional):
-#   TRIAGE_GGUF        model file             (default models/Qwen3.5-4B-Q4_K_M.gguf)
+#   TRIAGE_GGUF        model file             (default: the champion in models/champion.txt,
+#                      downloaded from its private HF repo on first use; without a champion,
+#                      the stock models/Qwen3.5-4B-Q4_K_M.gguf)
 #   TRIAGE_LORA        GGUF LoRA adapter on top of the model (default: none)
 #   TRIAGE_ALIAS       model id in the API    (default complaint-triage)
 #   TRIAGE_PORT        port                   (default 8080)
@@ -20,7 +22,32 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GGUF="${TRIAGE_GGUF:-$ROOT/models/Qwen3.5-4B-Q4_K_M.gguf}"
+CHAMPION_TXT="$ROOT/models/champion.txt"
+
+# models/champion.txt holds OWNER/REPO@COMMIT/FILE (written by scripts/promote.py). Prints the
+# local path of that GGUF, downloading the pinned commit into models/ if it is not there yet.
+champion_gguf() {
+  local pointer repo_rev file repo rev
+  pointer="$(tr -d '[:space:]' <"$CHAMPION_TXT")"
+  repo_rev="${pointer%/*}"
+  file="${pointer##*/}"
+  repo="${repo_rev%@*}"
+  rev="${repo_rev##*@}"
+  if [[ ! -f "$ROOT/models/$file" ]]; then
+    echo "downloading champion $repo@$rev $file" >&2
+    (cd "$ROOT" && uv run --quiet hf download "$repo" "$file" --revision "$rev" \
+      --local-dir models >/dev/null)
+  fi
+  echo "$ROOT/models/$file"
+}
+
+if [[ -n "${TRIAGE_GGUF:-}" ]]; then
+  GGUF="$TRIAGE_GGUF"
+elif [[ -f "$CHAMPION_TXT" && "${1:-}" != "--stop" ]]; then
+  GGUF="$(champion_gguf)"
+else
+  GGUF="$ROOT/models/Qwen3.5-4B-Q4_K_M.gguf"
+fi
 ALIAS="${TRIAGE_ALIAS:-complaint-triage}"
 PORT="${TRIAGE_PORT:-8080}"
 THREADS="${TRIAGE_THREADS:-4}"
