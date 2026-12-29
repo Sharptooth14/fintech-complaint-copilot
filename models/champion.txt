@@ -1,0 +1,1 @@
+Sharptooth/complaint-triage-qwen3.5-4b-gguf@9b817c47beb9f725670782b3e09c34430ef60470/complaint-triage-qwen3.5-4b-Q4_K_M.gguf

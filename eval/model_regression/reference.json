@@ -1,0 +1,12 @@
+{
+  "champion": "Sharptooth/complaint-triage-qwen3.5-4b-gguf@9b817c47beb9f725670782b3e09c34430ef60470/complaint-triage-qwen3.5-4b-Q4_K_M.gguf",
+  "prompt": "triage_ft",
+  "metrics": {
+    "n": 20,
+    "json_valid": 1.0,
+    "product_accuracy": 0.9,
+    "issue_accuracy": 0.55,
+    "latency_median_s": 9.815627700999983
+  },
+  "hardware": "CPU only: 11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz"
+}

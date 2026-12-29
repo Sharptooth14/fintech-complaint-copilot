@@ -21,3 +21,8 @@ def load(name: str) -> str:
 
 def render(name: str, **values: str) -> str:
     return Template(load(name)).substitute(values)
+
+
+def complaint_block(complaint: str) -> str:
+    """The triage user message. Fine-tuning data (`datagen/cfpb.py`) uses the same wrapper."""
+    return f"<complaint>\n{complaint}\n</complaint>"

@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # Triage model: "gemini/<model>" or an OpenAI-compatible local server
     triage_model: str = "gemini/gemini-3.5-flash-lite"
     triage_api_base: str | None = None
+    # System prompt for the triage model (prompts/<name>.md): "triage_ft" with the fine-tuned
+    # local model; the Gemini fallback always uses the full "triage" prompt.
+    triage_prompt: Literal["triage", "triage_ft"] = "triage"
     mlflow_gateway_url: str | None = None
 
     # Data stores

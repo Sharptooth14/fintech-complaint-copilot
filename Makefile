@@ -1,4 +1,4 @@
-.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval eval-memory eval-safety eval-agent evals lint-sql stack-ci setup
+.PHONY: install hooks lint fmt test test-int test-contract up down migrate seed seed-fixtures fetch-regs ingest mcp api adk-web expire-memory run-planted model-server model-server-stop bench-serving eval-retrieval eval-memory eval-safety eval-agent evals lint-sql stack-ci setup cfpb sft-select label-urgency review-urgency sft-build baseline-tfidf baseline-gemini push-sft eval-gguf import-colab
 
 install:          ## Install Python deps (Python 3.12 via uv)
 	uv sync
@@ -93,3 +93,35 @@ stack-ci:         ## What CI's eval jobs start: migrate, fixture seed, ingest, M
 	scripts/ci_start_stack.sh
 
 setup: install up migrate seed ingest   ## Everything for a fresh clone
+
+# ---- Phase 6: fine-tuning data and baselines --------------------------------------------------
+
+cfpb:             ## Download CFPB narratives (HF mirror) to data/raw/
+	uv run python scripts/download_cfpb.py
+
+sft-select:       ## Map labels, pick 7,200 examples and split them
+	uv run python scripts/build_sft_data.py select
+
+label-urgency:    ## Silver urgency labels with Gemini (resumable, uses quota)
+	uv run python scripts/label_urgency.py
+
+review-urgency:   ## Hand-check 100 urgency labels (interactive)
+	uv run python scripts/review_urgency.py
+
+sft-build:        ## Write data/processed/{train,val,test}.jsonl
+	uv run python scripts/build_sft_data.py build
+
+baseline-tfidf:   ## TF-IDF + logistic regression baseline
+	uv run python scripts/baseline_tfidf.py --mlflow
+
+baseline-gemini:  ## Gemini zero-shot baseline on the test split (uses quota)
+	uv run python scripts/baseline_gemini.py --mlflow
+
+push-sft:         ## Push data/processed to the private HF dataset repo (HF_DATASET_REPO)
+	uv run python scripts/push_sft_data.py
+
+eval-gguf:        ## Eval the model on :8080 on the test split (NAME=..., PROMPT=ft|full)
+	uv run python scripts/eval_gguf.py --name $(NAME) --prompt $(or $(PROMPT),ft) --mlflow
+
+import-colab:     ## Replay a Colab mlruns zip into MLflow (ZIP=path)
+	uv run python scripts/import_colab_runs.py $(ZIP)

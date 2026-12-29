@@ -1,0 +1,16 @@
+product,issue,regulation_hint,note
+*,incorrect_information_on_report,fcra,Furnisher and bureau accuracy duties (Reg V / FCRA 623)
+*,improper_use_of_report,fcra,Permissible purpose
+*,problem_with_investigation,fcra,Dispute investigation (FCRA 611 / 623)
+credit_reporting,*,fcra,
+debt_collection,*,fdcpa,Third-party debt collectors (Reg F)
+credit_card,trouble_using_card,none,Card declines and access are not a Reg Z error
+credit_card,*,reg_z,Billing errors / fees / advertising / payments (Reg Z)
+checking_savings,opening_an_account,none,Account opening is outside Reg E
+checking_savings,closing_an_account,none,Account closing is outside Reg E
+checking_savings,*,reg_e,Electronic fund transfers / overdraft opt-in (Reg E)
+money_transfer,*,reg_e,Remittances / P2P / wallets (Reg E)
+consumer_loan,dealing_with_lender_or_servicer,none,Servicing conduct (student loans mostly) - no single hint
+consumer_loan,repossession,none,State law
+consumer_loan,other,none,
+consumer_loan,*,reg_z,Loan disclosures / fees / payments / payoff (Reg Z)

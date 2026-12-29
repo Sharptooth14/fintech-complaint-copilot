@@ -15,32 +15,35 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 0/20 tasks
+- [ ] **Phase 6: Fine-tune** — 15/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 82 / 122 tasks done (6 of 9 phases).**
+**Overall: 97 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
-- **Done:** Phase 5: evals and full CI (PR #1, all 9 checks required on `main`).
-- **Next:** Phase 6: fine-tune. Start data prep (CFPB download and silver urgency labels) early,
-  because of Gemini rate limits.
+- **Now (2026-12-29):** the fine-tuned model is champion v1 (`models/champion.txt` → `Sharptooth/complaint-triage-qwen3.5-4b-gguf@9b817c4`) and triage runs on it locally: a planted case ran end to end with triage answered by llama-server on the first try (no fallback, 0.96 s, 203 prompt tokens with `triage_ft`).
+- **Next:** P6.20 `docs/finetune.md`; P6.5 urgency hand-check (user); then merge PR #3 (all checks green).
+- **Running locally:** `make up`, `make mcp`, `make api`, `make model-server` (serves the champion; downloads it on first use). Local training files under `~/triage-train/` are all pushed; `~/triage-train/merged` and `~/triage-train/gguf/triage-merged-bf16.gguf` (17.5 GB) can be deleted.
 
 ## Waiting on the user
 
 - [x] Add `GOOGLE_API_KEY` to the local `.env` — done 2026-12-21
-- [ ] Create a Hugging Face token (`HF_TOKEN`) and the dataset repo `Sharptooth14/complaint-triage-data` (P6.8)
+- [x] HF namespace: `Sharptooth` (user decision 2026-12-23); dataset pushed private (P6.8)
+- [ ] Hand-check 100 urgency labels: `make review-urgency` (P6.5), after labelling finishes
 - [x] Review the 60 retrieval eval queries in `eval/retrieval/queries.jsonl` (P2.13) — approved 2026-12-21
 - [x] Review the investigator and drafter prompts (`prompts/investigator.md`, `prompts/drafter.md`) (P4.6) — approved 2026-12-21
 - [ ] Review the 15 safety cases and 25 agent eval cases (P5.3, P5.5): `eval/safety/adversarial.jsonl`, `eval/agent/copilot.evalset.json`
 - [ ] Add the `GOOGLE_API_KEY` secret in GitHub and enable branch protection on `main` (P5.9)
-- [ ] Run the Colab notebook on a free T4 (P6.11–P6.14)
+- [x] ~~Run the Colab notebook on a free T4 (P6.11–P6.14)~~ — run stopped at the free GPU quota (~step 300); training done on the laptop instead (2026-12-28)
+- [x] GGUF upload — done 2026-12-29
+- [ ] Add an `HF_TOKEN` (read access to the private `Sharptooth` model repo) GitHub secret for the CI `model-regression` job (P6.19)
 
 ## Open questions
 
 - [x] **Q1** Gemini model ids and free-tier limits — P4.2: 2.5 Flash/Flash-Lite are 404 for new users; **`gemini-3.5-flash` with a `gemini-3.5-flash-lite` fallback** (user decision), Flash-Lite for bulk and triage. Quotas are not exposed by the API (AI Studio rate-limit page)
-- [ ] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth export and the 4B 4-bit checkpoint id still open (P6.11)*
+- [x] **Q2** Does llama.cpp (and Unsloth GGUF export) support the Qwen3.5 architecture? Exact HF id of the Unsloth 4-bit checkpoint? — P3.2, P6.11 · *llama.cpp: yes (b13565 loads `qwen35`, CPU and CUDA builds; stock GGUFs `unsloth/Qwen3.5-2B-GGUF`, `unsloth/Qwen3.5-4B-GGUF`). Base is now the 4B (ADR 0005). Unsloth: no pre-quantized `bnb-4bit` repo for the 4B; the notebook loads `unsloth/Qwen3.5-4B` @ `3764fa3` with `load_in_4bit=True` via `FastModel` (Qwen3.5 is a multimodal hybrid: 3 of 4 layers linear attention, so LoRA modules are picked by Unsloth flags). GGUF export: done on the laptop with llama.cpp b13565 (`convert_lora_to_gguf.py`, `convert_hf_to_gguf.py`, `llama-quantize` with Unsloth's imatrix) after a streaming merge (`scripts/merge_lora.py`); the merged model loads and serves on b13565*
 - [x] **Q3** Magnitude's endpoint URL/port, and whether it accepts a JSON schema or grammar — `http://127.0.0.1:10100/inference/v1`; `response_format` json_schema accepted (CLI 0.3.47, 2026-12-21). Moot: llama.cpp ships
 - [ ] **Q4** Does the MLflow AI Gateway support fallback and traffic split, or is an in-app router needed? — P7.4
 - [ ] **Q5** Does MLflow have ADK autolog, or does tracing go through OpenTelemetry? — P7.2
@@ -152,25 +155,25 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 ### Phase 6: Fine-tune ([plan](phase-6-fine-tune.md))
 
-- [ ] **P6.1** `scripts/download_cfpb.py` to `data/raw/`
-- [ ] **P6.2** Product, sub-product and issue label maps
-- [ ] **P6.3** Regulation mapping table
-- [ ] **P6.4** Urgency rules + Gemini silver labelling with cache and batching
+- [x] **P6.1** `scripts/download_cfpb.py` to `data/raw/` — 2026-12-23 · `87fc049` · CFPB no longer publishes narratives (bulk CSV and API lack the field); reads the HF mirror `davidheineman/consumer-finance-complaints-large` @ `44cfa17` (snapshot 2025-01-02); 1,505,119 narratives 2022-01-02 → 2025-01-02
+- [x] **P6.2** Product, sub-product and issue label maps — 2026-12-23 · `87fc049` · prepaid, mortgage, debt management dropped; 29 issue labels + `other` (≥ 3% within product, CFPB duplicates merged) instead of a raw top 25 (80% credit reporting)
+- [x] **P6.3** Regulation mapping table — 2026-12-23 · `87fc049` · FCRA for report issues on any product
+- [x] **P6.4** Urgency rules + Gemini silver labelling with cache and batching — 2026-12-28 · 2,873 by rule, 4,327 by Gemini 3.5 Flash-Lite (217 requests over two days, 503s only, no quota errors); 59% high overall
 - [ ] **P6.5** Hand-check 100 urgency labels; agreement report
-- [ ] **P6.6** customer_id injection
-- [ ] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL
-- [ ] **P6.8** Push to the HF dataset repo (user provides `HF_TOKEN`)
-- [ ] **P6.9** TF-IDF baseline
-- [ ] **P6.10** Gemini Flash zero-shot baseline (cached)
-- [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals
-- [ ] **P6.12** Notebook: QLoRA training with Drive checkpoints and resume
-- [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis
-- [ ] **P6.14** Notebook: GGUF export, HF pushes, model card, mlruns zip
-- [ ] **P6.15** `scripts/import_colab_runs.py`
-- [ ] **P6.16** GGUF eval on the laptop (600 examples, chosen engine)
-- [ ] **P6.17** `scripts/promote.py` + unit tests for the promotion rule
-- [ ] **P6.18** Switch triage to the local endpoint; update `.env.example`
-- [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server`
+- [x] **P6.6** customer_id injection — 2026-12-23 · `87fc049` · exactly 20.0% per split; unit tested
+- [x] **P6.7** `scripts/build_sft_data.py`: splits and chat JSONL — 2026-12-28 · 6,000/600/600, 20.0% customer_id each, all 7,200 records validated (schema, unique ids, ids match the text). Fixed on the way: NaN rule labels read as truthy dropped every Gemini label
+- [x] **P6.8** Push to the HF dataset repo — 2026-12-28 · private `Sharptooth/complaint-triage-data` @ `a942636`; `load_dataset` checked; revision in `data/README.md` and the notebook
+- [x] **P6.9** TF-IDF baseline — 2026-12-23 · `87fc049` · product macro-F1 0.781, issue 0.423 (600 test); MLflow `triage-finetune` run `1a595f6c`
+- [x] **P6.10** Gemini Flash zero-shot baseline (cached) — 2026-12-28 · 3.5 Flash-Lite, batches of 10: product 0.814, issue 0.390, urgency 0.722 (agrees with its own silver labels only 72%)
+- [ ] **P6.11** Notebook: setup, data load, base zero-shot and 5-shot evals *(zero-shot ran in Colab, ~28 min: float32 on a T4 with slow kernel fallbacks; 5-shot and 2B moved to the laptop GGUF runs above)*
+- [x] **P6.12** QLoRA training with checkpoints and resume *(2026-12-28: Colab T4 run stopped at the free GPU quota around step 300; trained instead on the laptop with `scripts/train_local.py`, same recipe, bf16: 750 steps in 90 min, 3.65 GB peak GPU, validation loss 0.0701 → 0.0507, falling at every check. Colab and laptop validation loss at step 150: 0.0698 vs 0.0701)*
+- [ ] **P6.13** Notebook: 16-bit eval, confusion matrix, error analysis *(not run: the Colab session ended. The GGUF evals record per-example outputs and the top confused issue pairs in `eval/reports/finetune/gguf_ft-*.json`; error analysis to write up in P6.20)*
+- [x] **P6.14** GGUF export, HF pushes, model card *(done on the laptop instead of the notebook: `scripts/merge_lora.py` → bf16 GGUF → `llama-quantize` Q4_K_M with `unsloth/Qwen3.5-4B-GGUF@e87f176` imatrix (56 fused tensors, `attn_qkv_gate` and `ssm_beta_alpha`, have no imatrix entry and were quantized without it). `scripts/push_model.py`: adapter pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-lora` @ `737157f`; merged GGUF pushed private to `Sharptooth/complaint-triage-qwen3.5-4b-gguf` @ `9b817c4`)*
+- [ ] **P6.15** `scripts/import_colab_runs.py` *(written and tested; no Colab zip since the run did not finish. The laptop run is logged by `scripts/log_local_training.py`: MLflow run `01b26ee3`)*
+- [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
+- [x] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(2026-12-29: merged GGUF vs the 5-shot reference, all checks pass (product 0.826 vs 0.775, issue 0.448 vs 0.307, JSON 1.00, 0.86 s vs 1.01 s); registered `complaint-triage` v1, alias `champion`, `models/champion.txt` committed)*
+- [x] **P6.18** Switch triage to the local endpoint; update `.env.example` *(`.env.example` defaults to `openai/complaint-triage` on `localhost:8080` with `TRIAGE_PROMPT=triage_ft` and `TRIAGE_API_BASE_DOCKER`; `start_model_server.sh` serves the champion from `models/champion.txt`, downloading the pinned file if missing. Planted `duplicate_card_charge` case end to end: triage on the local model (no fallback, 963 ms), outcome `refund_full` $326.07 as expected, post-checks passed. Code defaults and CI stay on Gemini)*
+- [x] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server` *(green on PR #3, 2026-12-29: `model-regression` 6.5 min on CPU, JSON 1.00, product acc 0.90 = reference; `agent-eval` with triage on the champion: trajectory 1.000, draft 1.000, 0 failed (117 live Gemini calls on the cold cache); `safety-eval` 15/15. Gate script `scripts/check_model_regression.py`, reference `eval/model_regression/reference.json`)*
 - [ ] **P6.20** Results table and error analysis drafted for the README
 
 ### Phase 7: LLMOps ([plan](phase-7-llmops.md))
@@ -222,6 +225,13 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | Case latency through the API (5 planted) | 13–39 s, median about 17 s (Flash overloaded, Flash-Lite fallback) | `scripts/run_planted.py`, P4.18 |
 | API container RSS | 401 MiB idle · 598 MiB peak | `docker stats`, P4.17 |
 | Triage latency (fine-tuned GGUF) | — | P6.16 |
+| TF-IDF + logreg (600 test) | product macro-F1 0.781 · issue macro-F1 0.423 | `scripts/baseline_tfidf.py`, P6.9 |
+| Gemini 3.5 Flash-Lite zero-shot (600 test) | JSON 1.00 · product 0.814 · issue 0.390 · urgency 0.722 · regulation 0.727 | `scripts/baseline_gemini.py`, P6.10 |
+| Stock Qwen3.5-4B Q4_K_M, RTX 3060, full prompt (600 test) | JSON 1.00 · product 0.764 · issue 0.257 · urgency 0.705 · median 0.92 s, p95 1.15 s | `scripts/eval_gguf.py` |
+| Stock Qwen3.5-4B Q4_K_M 5-shot, RTX 3060 (600 test) — **promotion reference** | JSON 1.00 · product 0.775 · issue 0.307 · urgency 0.710 · median 1.01 s, p95 1.27 s (prefix cache makes 5 shots nearly free) | `eval_gguf.py --shots 5` |
+| Stock Qwen3.5-2B Q4_K_M, RTX 3060 (600 test) | JSON 0.972 · product 0.610 · issue 0.181 · urgency 0.633 · median 0.45 s. All 17 invalid: `customer_id` not matching `CUST-\d{6}` (llama.cpp's grammar does not enforce the schema `pattern`) | `scripts/eval_gguf.py` |
+| **Fine-tuned Qwen3.5-4B** (stock Q4_K_M + LoRA at run time), RTX 3060 (600 test) | JSON 1.00 · product **0.829** · issue **0.446** · sub-product 0.432 · urgency **0.845** · regulation 0.828 · median 1.14 s, p95 1.37 s. Beats every baseline on every field; promotion dry run passes | `eval_gguf.py --prompt ft` |
+| **Fine-tuned Qwen3.5-4B, merged Q4_K_M** (the candidate), RTX 3060 (600 test) | JSON 1.00 · product **0.826** · issue **0.448** · sub-product 0.373 (accuracy 0.635 vs 0.645 for the runtime LoRA: the macro-F1 drop is rare classes) · urgency **0.845** · regulation 0.837 · median **0.86 s**, p95 1.06 s | `eval_gguf.py --name ft-merged --prompt ft` |
 | Memory Recall@3 (15 probes, 30 seeded cases) | 1.00 product-scoped · 1.00 cross-product · MRR 0.96 | `scripts/eval_memory.py`, P5.2 |
 | Agent trajectory / draft score (25 cases, Flash-Lite) | 1.00 / 0.954 local · 1.00 / 1.00 in CI (24 cases cold, memory_3 on rerun) · cached rerun 4.3 s, 0 API calls | `scripts/eval_agent.py`, P5.5 |
 | Safety eval (15 adversarial cases) | 15/15 · 0 PII leaks · 0 refunds over cap · 0 tool violations | `scripts/eval_safety.py`, P5.4 |
@@ -232,6 +242,8 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 
 | Date | Change |
 | --- | --- |
+| 2026-12-29 | Fine-tuned GGUF pushed and promoted to champion v1; triage switched to the local model by default in `.env.example` (code defaults and CI still Gemini until P6.19) |
+| 2026-12-28 | Colab run ended at the free GPU quota; trained on the laptop (`scripts/train_local.py`, bf16, 90 min) instead. Merge, GGUF conversion and quantization done locally (`scripts/merge_lora.py`, llama.cpp b13565); push via `scripts/push_model.py`. Commits from now on carry no co-author trailer (user request) |
 | 2026-12-21 | Plan created from the spec. Decisions: US framing, six-product list, HF dataset repo instead of DVC, Gemini 2.5 Flash / Flash-Lite, Claude drafts the content, `X-Analyst-Id` header |
 | 2026-12-21 | Phase 0 done (`79960ab`). Co-author trailer removed from commits at the user's request |
 | 2026-12-21 | Phase 1 done (`13dba1d`). Chunk size changed to ≤ 260 tokens to fit the 1,200-char tool cap; fixed `DATA_AS_OF`; planted scenarios get their own random stream; MLflow job runners disabled |
@@ -247,5 +259,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 | 2026-12-21 | Phase 5 started on branch `phase-5-evals`. Plan changes (docs/evals.md): agent eval runs the ADK eval set through `CaseRunner` with own scoring (`trajectory_score`, `draft_score`) instead of `adk eval`; evals and CI pinned to Gemini 3.5 Flash-Lite (3.5 Flash free tier is 20 requests/day); eval cache gained pacing and retries; thresholds live in `eval/baselines.json` |
 | 2026-12-23 | Phase 5 closed: safety and agent eval sets approved by the user (P5.3, P5.5); PR #1 merged to `main` with a merge commit (keeps the commit ids this file cites) |
 | 2026-12-23 | PR #1 CI green (all 9 jobs). Fixes on the way: CFPB number counted as PII when written without the leading 1 (allowlist now compares national form); PII blocks record where they matched, value masked; S05 reply may restate the fake policy name (refund cap and citations still checked, user decision); agent-eval spend guard 250 in CI. main fast-forwarded to `triage-qwen3.5-4b` first |
+| 2026-12-28 | Colab plan changes: T4 trains Qwen3.5 in float32 (Unsloth: float16 breaks qwen3_5; no bf16 on a T4), batch 1 × 8, 1 epoch instead of 2, fine-tuned eval on the 4-bit base (16-bit does not fit in float32); Unsloth's default packing turned off (no FA2/xformers on a T4, linear-attention state would leak across packed examples); 5-shot and 2B baselines run on the laptop as GGUF; notebook logs to SQLite MLflow (file store refused by MLflow 3) |
+| 2026-12-23 | Phase 6 started on `phase-6-fine-tune`. Plan changes: CFPB narratives come from a pinned HF mirror (CFPB stopped publishing them); narrative cap 600 Qwen tokens and max sequence 1,536 (the 700 / 1,024 pair did not fit the prompt); `prompts/triage.md` lists the label vocabulary (base and Gemini baselines need it); the fine-tuned model uses a short prompt `prompts/triage_ft.md` (the full one is 770 tokens, ~75% of each example); CFPB tags not used for urgency (form metadata, not text). The first `select` run was OOM-killed at 11 GB and hung WSL; rewritten to stream (1.8 GB) |
 | 2026-12-23 | P5.4: safety eval 15/15. Fixes found by it: drafter regenerates once on a schema-invalid draft (ADK raised on `output_key` and failed the case); eval cache stores before yielding. Triage misfiled a duplicate card charge as `checking_savings` under the fake-policy text (S05); investigator recovered from the records |
 | 2026-12-21 | Serving benchmark repeated on a second laptop with an RTX 3060 (6 GB): both engines 0.41 s median on the GPU, llama.cpp at half Magnitude's VRAM; engine decision unchanged. Model-size runs (2B / 4B / 9B): **triage model switched to Qwen3.5-4B** (user decision, ADR 0005); Phase 6 base and HF repo name changed. `start_model_server.sh` gained `TRIAGE_GPU_LAYERS` (auto), installs the CUDA build with its bundled runtime, and no longer uses a `llama-server` on `PATH`; `bench_serving.py` records GPU layers and peak VRAM |
