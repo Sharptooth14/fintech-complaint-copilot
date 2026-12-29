@@ -15,16 +15,16 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **Phase 3: Serving spike** — 10/10 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 4: Agent, memory and API** — 18/18 tasks · gate passed · 2026-12-21 → 2026-12-21
 - [x] **Phase 5: Evals and full CI** — 11/11 tasks · merged to `main` via PR #1 (2026-12-23)
-- [ ] **Phase 6: Fine-tune** — 14/20 tasks *(in progress, branch `phase-6-fine-tune`)*
+- [ ] **Phase 6: Fine-tune** — 15/20 tasks *(in progress, branch `phase-6-fine-tune`)*
 - [ ] **Phase 7: LLMOps** — 0/10 tasks
 - [ ] **Phase 8: Polish** — 0/10 tasks
 
-**Overall: 96 / 122 tasks done (6 of 9 phases).**
+**Overall: 97 / 122 tasks done (6 of 9 phases).**
 
 ## Current focus
 
 - **Now (2026-12-29):** the fine-tuned model is champion v1 (`models/champion.txt` → `Sharptooth/complaint-triage-qwen3.5-4b-gguf@9b817c4`) and triage runs on it locally: a planted case ran end to end with triage answered by llama-server on the first try (no fallback, 0.96 s, 203 prompt tokens with `triage_ft`).
-- **Next:** P6.19 CI `model-regression` job and `agent-eval` on llama-server (needs an `HF_TOKEN` repo secret to download the private GGUF), then P6.20 `docs/finetune.md`.
+- **Next:** P6.20 `docs/finetune.md`; P6.5 urgency hand-check (user); then merge PR #3 (all checks green).
 - **Running locally:** `make up`, `make mcp`, `make api`, `make model-server` (serves the champion; downloads it on first use). Local training files under `~/triage-train/` are all pushed; `~/triage-train/merged` and `~/triage-train/gguf/triage-merged-bf16.gguf` (17.5 GB) can be deleted.
 
 ## Waiting on the user
@@ -173,7 +173,7 @@ Update it whenever a task changes state: tick the box and add the date (YYYY-MM-
 - [x] **P6.16** GGUF eval on the laptop (600 examples) *(fine-tuned, stock Q4_K_M + GGUF LoRA at run time: JSON 1.00 · product 0.829 · issue 0.446 · urgency 0.845 · median 1.14 s)*
 - [x] **P6.17** `scripts/promote.py` + unit tests for the promotion rule *(2026-12-29: merged GGUF vs the 5-shot reference, all checks pass (product 0.826 vs 0.775, issue 0.448 vs 0.307, JSON 1.00, 0.86 s vs 1.01 s); registered `complaint-triage` v1, alias `champion`, `models/champion.txt` committed)*
 - [x] **P6.18** Switch triage to the local endpoint; update `.env.example` *(`.env.example` defaults to `openai/complaint-triage` on `localhost:8080` with `TRIAGE_PROMPT=triage_ft` and `TRIAGE_API_BASE_DOCKER`; `start_model_server.sh` serves the champion from `models/champion.txt`, downloading the pinned file if missing. Planted `duplicate_card_charge` case end to end: triage on the local model (no fallback, 963 ms), outcome `refund_full` $326.07 as expected, post-checks passed. Code defaults and CI stay on Gemini)*
-- [ ] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server` *(written 2026-12-29: `model-regression` serves the champion CPU-only on the 20-example slice and gates with `scripts/check_model_regression.py` against `eval/model_regression/reference.json` (CPU run: JSON 1.00, product acc 0.90, 9.8 s/example locally); `agent-eval` starts llama-server via `ci_start_stack.sh --with-model` with `TRIAGE_PROMPT=triage_ft`. Needs the `HF_TOKEN` secret and a PR to run; not green yet)*
+- [x] **P6.19** CI `model-regression` job; `agent-eval` uses `llama-server` *(green on PR #3, 2026-12-29: `model-regression` 6.5 min on CPU, JSON 1.00, product acc 0.90 = reference; `agent-eval` with triage on the champion: trajectory 1.000, draft 1.000, 0 failed (117 live Gemini calls on the cold cache); `safety-eval` 15/15. Gate script `scripts/check_model_regression.py`, reference `eval/model_regression/reference.json`)*
 - [ ] **P6.20** Results table and error analysis drafted for the README
 
 ### Phase 7: LLMOps ([plan](phase-7-llmops.md))
