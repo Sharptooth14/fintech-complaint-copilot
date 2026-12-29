@@ -65,6 +65,8 @@ def load_test(limit: int) -> list[dict[str, Any]]:
 
 def load_shots(n: int) -> list[dict[str, str]]:
     """User/assistant turns for an n-shot prompt (n <= 5)."""
+    if n == 0:
+        return []  # zero-shot needs no train split (CI downloads only the test split)
     rows = [json.loads(line) for line in TRAIN.read_text().splitlines()]
     turns: list[dict[str, str]] = []
     for product in SHOT_PRODUCTS[:n]:
